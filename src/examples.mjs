@@ -1,0 +1,16 @@
+export const paExample='i1 . ((i2 . C) alt (i3 . C))';
+export const metadataExample={continuation:{name:'Ready'},interactions:{i1:{trigger:'start'},i2:{trigger:'success',guard:'ready',effect:'record()'},i3:{trigger:'retry'}}};
+export function orthogonalExample(){
+ const model={vertices:[],regions:[],transitions:[]},layout={width:950,height:555,vertices:{},regions:{},transitions:{}};
+ const v=(id,kind,x,y,width,height,props={})=>{model.vertices.push({id,kind,...props});layout.vertices[id]={x,y,width,height};};
+ const t=(id,source,target,path,label={},labelX=0,labelY=0)=>{model.transitions.push({id,source,target,label});layout.transitions[id]={path,labelX,labelY};};
+ v('initial','initial',30,91,18,18);v('operating','composite',125,45,650,435,{name:'Operating'});v('final','final',855,90,24,24);
+ model.regions.push({id:'motor',parent:'operating'},{id:'monitor',parent:'operating',name:'Monitoring'});
+ layout.regions.motor={x:126,y:78,width:648,height:190};layout.regions.monitor={x:126,y:268,width:648,height:211,separator:{x1:125,y1:268,x2:775,y2:268,gapStart:260,gapEnd:390,labelX:450,labelY:268}};
+ v('motorInitial','initial',150,148,14,14,{region:'motor'});v('active','simple',205,113,180,104,{region:'motor',name:'Active',behaviors:['entry / initialize()','do / work()','exit / stop()']});v('choice','choice',450,145,30,30,{region:'motor'});v('running','simple',580,113,150,55,{region:'motor',name:'Running'});v('unnamed','simple',580,190,150,55,{region:'motor'});
+ v('monInitial','initial',150,343,14,14,{region:'monitor'});v('watch','simple',205,320,150,60,{region:'monitor',name:'Watch'});v('nested','composite',430,300,300,145,{region:'monitor',name:'Diagnostics'});model.regions.push({id:'nestedRegion',parent:'nested'});layout.regions.nestedRegion={x:431,y:333,width:298,height:111};v('check','simple',490,357,175,55,{region:'nestedRegion',name:'Check'});
+ t('start','initial','operating','M 48 100 L 125 100',{trigger:'start'},85,86);t('end','operating','final','M 775 102 L 855 102',{trigger:'stop'},815,89);
+ t('m0','motorInitial','active','M 164 155 L 205 155');t('m1','active','choice','M 385 160 L 450 160',{trigger:'done'},417,143);t('m2','choice','running','M 480 160 L 520 160 L 520 140 L 580 140',{guard:'ready'},545,126);t('m3','choice','unnamed','M 465 175 L 465 218 L 580 218',{guard:'else'},523,203);
+ t('w0','monInitial','watch','M 164 350 L 205 350');t('w1','watch','nested','M 355 350 L 430 350',{trigger:'check'},392,335);t('self','check','check','M 600 412 C 600 441, 550 441, 550 412',{trigger:'retry'},635,428);
+ return {model,layout};}
+export function symbolsExample(){const kinds=['initial','final','terminate','choice','junction','shallowH','deepH','fork','join','entryP','exitP','submachine'];const model={vertices:[],regions:[],transitions:[]},layout={width:800,height:370,vertices:{},regions:{},transitions:{}};for(const [i,kind] of kinds.entries()){const x=55+i%4*190,y=30+Math.floor(i/4)*115,id=`symbol-${kind}`;const [width,height]=kind==='submachine'?[150,56]:['fork','join'].includes(kind)?[86,8]:kind==='junction'?[10,10]:[30,30];model.vertices.push({id,kind,...(kind==='submachine'?{name:'Controller',submachine:'Control'}:{})});layout.vertices[id]={x:x+(150-width)/2,y:y+(60-height)/2,width,height};}return {model,layout};}
