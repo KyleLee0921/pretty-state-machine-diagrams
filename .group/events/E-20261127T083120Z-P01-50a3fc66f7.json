@@ -1,0 +1,45 @@
+{
+  "protocol_version": "0.1",
+  "event_id": "E-20261127T083120Z-P01-50a3fc66f7",
+  "event_type": "integration_result",
+  "group_id": "G01",
+  "person_id": "P01",
+  "created_at": "2026-11-27T08:31:20.497071Z",
+  "related_events": [
+    "E-20261127T072711Z-P02-1755aba13c"
+  ],
+  "change_id": "C-P02-2c2551f25e",
+  "target_branch": "people/P01/work",
+  "result": "success",
+  "merge_commit": "5a1932c16e43d5625783b65ea178f70aead07991",
+  "conflicts": [
+    "src/audit.mjs",
+    "src/renderer.mjs",
+    "src/syntax.mjs",
+    "tests/core.test.mjs"
+  ],
+  "conflict_resolution_summary": "Resolved four overlapping files by retaining the current branch versions after verifying their behavior and tests cover the incoming fixes; preserved P02 registration and change history.",
+  "verification": {
+    "build": "not_applicable",
+    "tests": "pass",
+    "semantic_review": "pass"
+  },
+  "summary": "P02 v0.3.1 behavior is represented by the inspected current implementation; retained stricter marker validation, safe audit geometry checks, and equivalent regressions.",
+  "validation": {
+    "automated_result": "pass",
+    "results": [
+      {
+        "argv": [
+          "node",
+          "--test",
+          "tests/core.test.mjs"
+        ],
+        "exit_code": 0,
+        "stdout": "✔ prefix and alternatives preserve shared source without inserted choice (3.4266ms)\n✔ explicit C continuation and labels required (0.4047ms)\n✔ unsupported grammar and malformed input are diagnosed (0.7899ms)\n✔ label combinations and invalid preformatted guard (0.1911ms)\n✔ orthogonal fixture: nesting, region gap, unnamed node and deterministic SVG (1.6116ms)\n✔ all explicit UML symbol kinds (0.4043ms)\n✔ unknown kind, missing geometry, invalid endpoint, cyclic ownership reject (0.8764ms)\n✔ escape user strings rather than injecting markup (0.385ms)\n✔ syntax-only AST retains hierarchy, name lexeme, par and span (0.7284ms)\n✔ syntax distinguishes all terminal tokens without assigning semantics (0.3957ms)\n✔ syntax supports strict, seq, >>, pseudo branches and behavior structures (0.2677ms)\n✔ syntax rejects mixed chains, malformed pseudo and unconfirmed condition grammar (0.2417ms)\n✔ boundary example supports explicit boundary ownership and internal transition text only (0.4386ms)\n✔ fork and join fixture preserves explicit orthogonal regions and edges (0.488ms)\n✔ geometry flags out-of-region vertices, overlap, and detached boundary points (0.8841ms)\n✔ geometry warns of outside canvas and text sizing (0.288ms)\n✔ extended PA produces an actual hierarchical SMD with two named regions, no flattened product (2.7745ms)\n✔ extended PA refuses implicit profile and undeclared semantics (0.2522ms)\n✔ sequence connects C to next entry, not directly to final (0.2593ms)\n✔ non-completing sequence prefix is rejected rather than drawing disconnected continuation (0.1007ms)\n✔ 0 preview is an unnamed dead end and never implicitly final (0.1699ms)\n✔ explicit pseudostates render without synthesized symbols (0.3587ms)\n✔ initial trigger and topology-dependent pseudo are rejected in PA mode (0.1626ms)\n✔ opaque guarded alt keeps raw conditions and requires opt-in binding (0.4279ms)\n✔ defer/invariant attributes keep explicit display text on state, not edges (0.2163ms)\n✔ reference requires explicit submachine classification (0.1969ms)\n✔ entry-state name must not overwrite root continuation (0.1001ms)\n✔ multiple explicit hierarchy levels survive rendering (0.4128ms)\n✔ external layout is accepted without rearrangement and rendered round-trip (0.7853ms)\n✔ audit reports invalid initial trigger and disconnected pseudostates (0.2941ms)\n✔ render has opaque white SVG background and rejects array labels (0.2696ms)\n✔ strict single-prefix is opt-in; seq remains syntax-only (0.215ms)\n✔ named first region separator is separated from composite solid header (0.2959ms)\n✔ malformed SVG path is rejected; supported curves and arcs retain syntax (0.3716ms)\n✔ Unicode region name width warns when a CJK label exceeds its separator gap (0.8377ms)\n✔ empty internal transitions and non-state behaviors are diagnosed without blank rows (0.2681ms)\n✔ renderer marker IDs are stable, distinct between diagrams, and optionally supplied (0.7431ms)\n✔ parallel branch name combined with attributes is rejected without guessing their binding (0.1559ms)\n✔ opaque condition lists preserve nested braces and commas inside quoted strings (0.1512ms)\n✔ audit reports partial geometry instead of throwing (0.1552ms)\n✔ renderer accepts valid lowercase relative moveto paths and rejects invalid starts (0.3229ms)\nℹ tests 41\nℹ suites 0\nℹ pass 41\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 127.1997\n",
+        "stderr": "",
+        "counts": null,
+        "evidence_state": "pass"
+      }
+    ]
+  }
+}
