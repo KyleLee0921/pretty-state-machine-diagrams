@@ -30,10 +30,34 @@ export function render(model,layout,options={}){
   function drawRegion(r){if(!r.parent)return;const g=layout.regions[r.id],s=g.separator;if(!s){if(r.name)diagnostics.push(`OPEN O06: no separator supplied for named region ${r.id}; name not rendered`);return;}
     need(s,['x1','y1','x2','y2'],`separator ${r.id}`);const dx=s.x2-s.x1,dy=s.y2-s.y1,L=Math.hypot(dx,dy);if(!L)throw Error('Layout: zero-length separator');const dash='stroke-dasharray="6 5"';
     if(!r.name){layers.background.push(line(s.x1,s.y1,s.x2,s.y2,dash));return;}
-    // Explicit gap supplied by layout; no masking or inferred label anchor.
-    need(s,['gapStart','gapEnd','labelX','labelY'],`region name gap ${r.id}`);if(s.gapStart<0||s.gapEnd>L||s.gapStart>=s.gapEnd)throw Error(`Layout: invalid region name gap ${r.id}`);
-    if(s.gapEnd-s.gapStart<textWidth(r.name,7,14)+12)diagnostics.push(`Layout: region name may need more space: ${r.id}`);
-    const pt=t=>[s.x1+dx*t/L,s.y1+dy*t/L];const a=pt(s.gapStart),b=pt(s.gapEnd);layers.background.push(line(s.x1,s.y1,...a,dash),line(...b,s.x2,s.y2,dash));layers.labels.push(text(s.labelX,s.labelY,r.name));}
+    need(s,['gapStart','gapEnd','labelX','labelY'],`region name gap ${r.id}`);
+    if(s.gapStart<0||s.gapEnd>L||s.gapStart>=s.gapEnd)throw Error(`Layout: invalid region name gap ${r.id}`);
+
+    // 將標籤預估範圍投影到分隔線，只擴大原有留白，保留上游提供的錨點及端點。
+    const unitX = dx / L;
+    const unitY = dy / L;
+    const titleCenter = (s.labelX - s.x1) * unitX + (s.labelY - s.y1) * unitY;
+    // 上游可提供同一字型量測的包圍盒。未提供時沿用估算值。
+    const bounds = s.labelBounds;
+    if (bounds !== undefined) checkBox(bounds,`region label bounds ${r.id}`);
+    const padding = s.labelPadding === undefined ? 6 : s.labelPadding;
+    if (!num(padding) || padding < 0) throw Error(`Layout: invalid region label padding ${r.id}`);
+    const labelWidth = bounds?.width ?? textWidth(r.name, 9, 15);
+    const labelHeight = bounds?.height ?? 14;
+    const labelCenter = bounds
+      ? (bounds.x + labelWidth / 2 - s.x1) * unitX + (bounds.y + labelHeight / 2 - s.y1) * unitY
+      : titleCenter;
+    const halfGap = Math.abs(unitX) * labelWidth / 2 + Math.abs(unitY) * labelHeight / 2 + padding;
+    const gapStart = Math.min(s.gapStart, labelCenter - halfGap);
+    const gapEnd = Math.max(s.gapEnd, labelCenter + halfGap);
+    if (s.gapEnd - s.gapStart < textWidth(r.name, 7, 14) + 12 || gapStart <= 0 || gapEnd >= L) {
+      diagnostics.push(`Layout: region name may need more space: ${r.id}`);
+    }
+
+    if (gapStart > 0) layers.background.push(line(s.x1, s.y1, s.x1 + gapStart * unitX, s.y1 + gapStart * unitY, dash));
+    if (gapEnd < L) layers.background.push(line(s.x1 + gapEnd * unitX, s.y1 + gapEnd * unitY, s.x2, s.y2, dash));
+    layers.labels.push(text(s.labelX, s.labelY, r.name));
+  }
   for(const v of ordered){const g=geo(v.id),cx=g.x+g.width/2,cy=g.y+g.height/2,r=Math.min(g.width,g.height)/2;let shape='';let dest=layers.symbols;
     if(['simple','composite','submachine'].includes(v.kind)){shape=rect(g,11);if(v.kind==='composite')dest=layers.background;const behavior=v.behaviors??[];if(!Array.isArray(behavior)||!behavior.every(s=>typeof s==='string'))throw Error(`Model: behavior display lines invalid ${v.id}`); const internal=v.internalTransitions??[];if(!Array.isArray(internal))throw Error(`Model: invalid internal transitions ${v.id}`);const internalLines=[];for(const item of internal){const labelText=formatLabel(item);if(!labelText)diagnostics.push(`Model: empty internal transition ignored on ${v.id}`);else internalLines.push(labelText);}const lines=[...behavior,...internalLines];
       let title=v.name??'';if(v.kind==='submachine'){if(typeof v.submachine!=='string'||!v.submachine)throw Error(`Model: confirmed submachine reference required ${v.id}`);title=title?`${title}: ${v.submachine}`:`: ${v.submachine}`;diagnostics.push('OPEN O15: submachine notation provisional');}

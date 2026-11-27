@@ -83,3 +83,12 @@ groupctl status --format text
 ```
 
 發布不是整合或 FINAL；保留 change ID 供組員 Review / Integration。不要用本版假裝已達全部 MUST。正式語意、正式 geometry 介面、UML conformance 與跨組整合仍須確認。
+
+## 本機交付增補
+
+Python 3 可用來啟動靜態 HTTP Server，Node.js 22+ 用於測試，Chrome 用於驗收。無須安裝 npm 套件。
+執行 `py -m http.server 8000 --bind 127.0.0.1` 後，用瀏覽器開啟 http://127.0.0.1:8000/。
+
+- [外部 Model + Layout 介面與範例](docs/layout-interface.md)
+- [待核定的 PA 語意與 UML 表示](docs/open-semantics.md)
+- [驗收範圍與報告](docs/acceptance.md)

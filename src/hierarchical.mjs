@@ -4,7 +4,8 @@ import {formatLabel} from './renderer.mjs';
 import {previewLayout} from './preview-layout.mjs';
 const own=(o,k)=>Object.hasOwn(o??{},k);
 const obj=x=>x&&typeof x==='object'&&!Array.isArray(x);
-export function compilePA(source,metadata){
+// 依明確選用的預覽規則建立階層模型。回傳 AST、模型及診斷，座標由呼叫端處理。
+export function buildPreviewModel(source,metadata){
  const ast=inspectPA(source,{opaqueConditions:true}); if(!obj(metadata)||!obj(metadata.preview))throw Error('Model: explicit preview profile required; official PA semantics are not confirmed');
  const p=metadata.preview, model={vertices:[],regions:[],transitions:[]}, diagnostics=['PREVIEW ONLY: user-selected mapping profile, not approved PA semantics (O01–O15).'];
  let v=0,r=0,t=0; const byId=new Map();
@@ -49,5 +50,11 @@ export function compilePA(source,metadata){
  const entry=emit(ast,null,rootEnd);if(entry===rootEnd)fail(ast,'bare continuation is not a standalone diagram');
  // Drop only unused explicit continuation, never a modeled vertex.
  if(rootEnd&&!model.transitions.some(e=>e.target===rootEnd)&&entry!==rootEnd){model.vertices=model.vertices.filter(x=>x.id!==rootEnd);diagnostics.push('Preview: supplied root continuation is unused.');}
- return {ast,model,layout:metadata.layout??previewLayout(model),diagnostics:[...new Set(diagnostics)]};
+ return {ast,model,diagnostics:[...new Set(diagnostics)]};
+}
+
+// 維持既有 UI 介面。上游座標優先，缺少座標時才執行本機預覽排版。
+export function compilePA(source, metadata) {
+  const data = buildPreviewModel(source, metadata);
+  return {...data, layout: metadata.layout ?? previewLayout(data.model)};
 }
