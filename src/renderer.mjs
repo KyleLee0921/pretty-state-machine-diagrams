@@ -1,3 +1,4 @@
+import {geometryDiagnostics} from './geometry.mjs';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
 const num=n=>typeof n==='number'&&Number.isFinite(n);
 const need=(o,keys,what)=>{if(!o||!keys.every(k=>num(o[k])))throw Error(`Layout: missing/invalid ${what}`);return o;};
@@ -29,10 +30,10 @@ export function render(model,layout){
     if(s.gapEnd-s.gapStart<r.name.length*7+12)diagnostics.push(`Layout: region name may need more space: ${r.id}`);
     const pt=t=>[s.x1+dx*t/L,s.y1+dy*t/L];const a=pt(s.gapStart),b=pt(s.gapEnd);layers.background.push(line(s.x1,s.y1,...a,dash),line(...b,s.x2,s.y2,dash));layers.labels.push(text(s.labelX,s.labelY,r.name));}
   for(const v of ordered){const g=geo(v.id),cx=g.x+g.width/2,cy=g.y+g.height/2,r=Math.min(g.width,g.height)/2;let shape='';let dest=layers.symbols;
-    if(['simple','composite','submachine'].includes(v.kind)){shape=rect(g,11);if(v.kind==='composite')dest=layers.background;const behavior=v.behaviors??[];if(!Array.isArray(behavior)||!behavior.every(s=>typeof s==='string'))throw Error(`Model: behavior display lines invalid ${v.id}`);
+    if(['simple','composite','submachine'].includes(v.kind)){shape=rect(g,11);if(v.kind==='composite')dest=layers.background;const behavior=v.behaviors??[];if(!Array.isArray(behavior)||!behavior.every(s=>typeof s==='string'))throw Error(`Model: behavior display lines invalid ${v.id}`); const internal=v.internalTransitions??[];if(!Array.isArray(internal))throw Error(`Model: invalid internal transitions ${v.id}`);const lines=[...behavior,...internal.map(formatLabel)];
       let title=v.name??'';if(v.kind==='submachine'){if(typeof v.submachine!=='string'||!v.submachine)throw Error(`Model: confirmed submachine reference required ${v.id}`);title=title?`${title}: ${v.submachine}`:`: ${v.submachine}`;diagnostics.push('OPEN O15: submachine notation provisional');}
-      const compartment=v.kind==='composite'||behavior.length>0;if(title)layers.labels.push(text(cx,compartment?g.y+17:cy,title));if(compartment&&title)shape+=line(g.x,g.y+32,g.x+g.width,g.y+32);
-      if(behavior.length){const start=g.y+(title?46:15);behavior.forEach((b,i)=>layers.labels.push(text(g.x+10,start+i*18,b,'start',13)));const end=start+behavior.length*18-8;if(end>g.y+g.height)diagnostics.push(`Layout: behavior compartment too small ${v.id}`);if(v.kind==='composite')shape+=line(g.x,end+8,g.x+g.width,end+8);}
+      const compartment=v.kind==='composite'||lines.length>0;if(title)layers.labels.push(text(cx,compartment?g.y+17:cy,title));if(compartment&&title)shape+=line(g.x,g.y+32,g.x+g.width,g.y+32);
+      if(lines.length){const start=g.y+(title?46:15);lines.forEach((b,i)=>layers.labels.push(text(g.x+10,start+i*18,b,'start',13)));const end=start+lines.length*18-8;if(end>g.y+g.height)diagnostics.push(`Layout: behavior compartment too small ${v.id}`);if(v.kind==='composite')shape+=line(g.x,end+8,g.x+g.width,end+8);if(lines.some(b=>Array.from(b).reduce((w,c)=>w+(/[^\x00-\x7F]/.test(c)?13:7),0)>g.width-20))diagnostics.push(`Layout: behavior text may exceed width ${v.id}`);}
     }else if(v.kind==='initial'||v.kind==='junction')shape=circle(cx,cy,r,'black');
     else if(v.kind==='final')shape=circle(cx,cy,r)+circle(cx,cy,r*.62,'black');
     else if(v.kind==='choice')shape=path(`M ${cx} ${g.y} L ${g.x+g.width} ${cy} L ${cx} ${g.y+g.height} L ${g.x} ${cy} Z`);
@@ -46,5 +47,5 @@ export function render(model,layout){
   }
   for(const t of ts.values()){if(!vs.has(t.source)||!vs.has(t.target))throw Error(`Model: invalid endpoint ${t.id}`);const g=layout.transitions?.[t.id];if(!g||typeof g.path!=='string'||!/^\s*M\s*[-\d.]/.test(g.path)||!/^[MmLlHhVvCcSsQqTtAaZz\d.,+\-\sEe]+$/.test(g.path))throw Error(`Layout: invalid path ${t.id}`);const l=formatLabel(t.label);layers.edges.push(`<g data-transition="${esc(t.id)}">${path(g.path,'fill="none" marker-end="url(#arrow)"')}</g>`);if(l){need(g,['labelX','labelY'],`label anchor ${t.id}`);layers.labels.push(text(g.labelX,g.labelY,l,'middle',13));}}
   const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${layout.width} ${layout.height}" role="img" aria-label="State machine diagram" style="background:white"><defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="black" stroke-width="1.5"/></marker></defs><g stroke="black" stroke-width="1.5" fill="white" stroke-linejoin="round" font-family="Arial, sans-serif">${layers.background.join('')}${layers.edges.join('')}${layers.symbols.join('')}<g fill="black" stroke="none">${layers.labels.join('')}</g></g></svg>`;
-  return {svg,diagnostics:[...new Set(diagnostics)]};
+  return {svg,diagnostics:[...new Set([...diagnostics,...geometryDiagnostics(model,layout)])]};
 }
