@@ -1,0 +1,24 @@
+{
+  "protocol_version": "0.1",
+  "event_id": "E-20261127T073901Z-P01-cea8d743c9",
+  "event_type": "review",
+  "group_id": "G01",
+  "person_id": "P01",
+  "created_at": "2026-11-27T07:39:01.606284Z",
+  "related_events": [
+    "E-20261127T072711Z-P02-1755aba13c"
+  ],
+  "change_id": "C-P02-2c2551f25e",
+  "verdict": "accept_with_changes",
+  "summary": "Core changes are coherent and exact-commit tests pass (40/40), but renderer rejects valid SVG paths beginning with lowercase relative moveto: validatePath accepts m while render's preliminary regex only accepts M. Please align the gate with SVG path syntax; formal PA semantics/layout remain open and HTTP browser visual verification is pending.",
+  "issues": [
+    "src/renderer.mjs: path precheck requires uppercase M, while SVG permits lowercase relative m and validatePath itself accepts it; valid paths such as 'm 10 10 l 20 0' are rejected before validation."
+  ],
+  "tests_run": [
+    "groupctl test C-P02-2c2551f25e: pass, 40 tests, 0 failures; exact commit 941a5fd815a1fd47888434880877e51368d978c3"
+  ],
+  "inspected_commit": "941a5fd815a1fd47888434880877e51368d978c3",
+  "evidence": [
+    "Reviewed published diff and source for exact commit 941a5fd815a1fd47888434880877e51368d978c3; isolated validation result E-20261127T073715Z-P01-7fa88498d2."
+  ]
+}
