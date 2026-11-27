@@ -1,0 +1,40 @@
+{
+  "protocol_version": "0.1",
+  "event_id": "E-20261127T071120Z-P02-1bb211b8d2",
+  "event_type": "integration_result",
+  "group_id": "G01",
+  "person_id": "P02",
+  "created_at": "2026-11-27T07:11:20.114244Z",
+  "related_events": [
+    "E-20261127T063135Z-P01-66bcef5641"
+  ],
+  "change_id": "C-P01-a157ade70c",
+  "target_branch": "people/P02/work",
+  "result": "success",
+  "merge_commit": "cd8f6174ff2acd30e7d4eeb247d6687c92c6c9e2",
+  "conflicts": [],
+  "conflict_resolution_summary": "No Git merge conflicts occurred. Local untracked agent-setup files were safely stashed before merge because C-P01-a157ade70c already included the same groupctl 0.3.3 Codex agent-setup files; merged working tree verified conflict-marker free.",
+  "verification": {
+    "build": "not_applicable",
+    "tests": "pass",
+    "semantic_review": "pass"
+  },
+  "summary": "Clean integration of C-P01-a157ade70c (v0.2 prototype) into people/P02/work. Verified commit ancestry, zero conflict markers, and 16/16 passing tests on merged HEAD. Optional interface additions (boundaryOwner, internalTransitions) are backwards-compatible with no local semantic regressions; follow-up defects, formatting, AST unification, and browser visual verification remain tracked from review E-20261127T070821Z-P02-107f3c60b4.",
+  "validation": {
+    "automated_result": "pass",
+    "results": [
+      {
+        "argv": [
+          "node",
+          "--test",
+          "tests/core.test.mjs"
+        ],
+        "exit_code": 0,
+        "stdout": "✔ prefix and alternatives preserve shared source without inserted choice (3.6493ms)\n✔ explicit C continuation and labels required (0.499ms)\n✔ unsupported grammar and malformed input are diagnosed (1.7367ms)\n✔ label combinations and invalid preformatted guard (1.0785ms)\n✔ orthogonal fixture: nesting, region gap, unnamed node and deterministic SVG (4.8367ms)\n✔ all explicit UML symbol kinds (0.6118ms)\n✔ unknown kind, missing geometry, invalid endpoint, cyclic ownership reject (0.9859ms)\n✔ escape user strings rather than injecting markup (0.4354ms)\n✔ syntax-only AST retains hierarchy, name lexeme, par and span (0.8657ms)\n✔ syntax distinguishes all terminal tokens without assigning semantics (0.568ms)\n✔ syntax supports strict, seq, >>, pseudo branches and behavior structures (0.2676ms)\n✔ syntax rejects mixed chains, malformed pseudo and unconfirmed condition grammar (0.2247ms)\n✔ boundary example supports explicit boundary ownership and internal transition text only (0.5213ms)\n✔ fork and join fixture preserves explicit orthogonal regions and edges (0.594ms)\n✔ geometry flags out-of-region vertices, overlap, and detached boundary points (0.7065ms)\n✔ geometry warns of outside canvas and text sizing (0.267ms)\nℹ tests 16\nℹ suites 0\nℹ pass 16\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 181.1392\n",
+        "stderr": "",
+        "counts": null,
+        "evidence_state": "pass"
+      }
+    ]
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "protocol_version": "0.1",
+  "event_id": "E-20261127T071413Z-P02-20aa56b42c",
+  "event_type": "test_result",
+  "group_id": "G01",
+  "person_id": "P02",
+  "created_at": "2026-11-27T07:14:13.296968Z",
+  "related_events": [],
+  "scope": "C-P01-48b60daeb2",
+  "commit": "c4bd039f484bfa1b33098f7e048554cf3e767521",
+  "commands": [
+    "[\"node\", \"--test\", \"tests/core.test.mjs\"]"
+  ],
+  "automated_result": "pass",
+  "passed": null,
+  "failed": null,
+  "skipped": null,
+  "human_checks_required": [
+    "Start local HTTP server (py -m http.server 8000 --bind 127.0.0.1), open http://127.0.0.1:8000/, and visually verify all modes including v0.3 Extended hierarchical PA preview, external layout JSON input, audit diagnostics, and Export SVG."
+  ],
+  "summary": "Automated validation: pass",
+  "command_results": [
+    {
+      "argv": [
+        "node",
+        "--test",
+        "tests/core.test.mjs"
+      ],
+      "exit_code": 0,
+      "stdout": "✔ prefix and alternatives preserve shared source without inserted choice (9.881ms)\n✔ explicit C continuation and labels required (1.0959ms)\n✔ unsupported grammar and malformed input are diagnosed (3.4414ms)\n✔ label combinations and invalid preformatted guard (0.713ms)\n✔ orthogonal fixture: nesting, region gap, unnamed node and deterministic SVG (3.4617ms)\n✔ all explicit UML symbol kinds (1.0238ms)\n✔ unknown kind, missing geometry, invalid endpoint, cyclic ownership reject (1.6442ms)\n✔ escape user strings rather than injecting markup (1.0219ms)\n✔ syntax-only AST retains hierarchy, name lexeme, par and span (2.2746ms)\n✔ syntax distinguishes all terminal tokens without assigning semantics (2.0397ms)\n✔ syntax supports strict, seq, >>, pseudo branches and behavior structures (0.8848ms)\n✔ syntax rejects mixed chains, malformed pseudo and unconfirmed condition grammar (1.1288ms)\n✔ boundary example supports explicit boundary ownership and internal transition text only (2.044ms)\n✔ fork and join fixture preserves explicit orthogonal regions and edges (0.539ms)\n✔ geometry flags out-of-region vertices, overlap, and detached boundary points (1.3112ms)\n✔ geometry warns of outside canvas and text sizing (1.015ms)\n✔ extended PA produces an actual hierarchical SMD with two named regions, no flattened product (8.172ms)\n✔ extended PA refuses implicit profile and undeclared semantics (0.3028ms)\n✔ sequence connects C to next entry, not directly to final (0.8444ms)\n✔ non-completing sequence prefix is rejected rather than drawing disconnected continuation (0.4159ms)\n✔ 0 preview is an unnamed dead end and never implicitly final (0.6795ms)\n✔ explicit pseudostates render without synthesized symbols (0.4462ms)\n✔ initial trigger and topology-dependent pseudo are rejected in PA mode (0.2594ms)\n✔ opaque guarded alt keeps raw conditions and requires opt-in binding (1.2641ms)\n✔ defer/invariant attributes keep explicit display text on state, not edges (0.2619ms)\n✔ reference requires explicit submachine classification (0.217ms)\n✔ entry-state name must not overwrite root continuation (0.0907ms)\n✔ multiple explicit hierarchy levels survive rendering (0.6795ms)\n✔ external layout is accepted without rearrangement and rendered round-trip (1.7145ms)\n✔ audit reports invalid initial trigger and disconnected pseudostates (0.783ms)\n✔ render has opaque white SVG background and rejects array labels (0.5026ms)\n✔ strict single-prefix is opt-in; seq remains syntax-only (0.4574ms)\n✔ named first region separator is separated from composite solid header (0.6947ms)\n✔ malformed SVG path is rejected; supported curves and arcs retain syntax (0.7657ms)\nℹ tests 34\nℹ suites 0\nℹ pass 34\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 348.2118\n",
+      "stderr": "",
+      "counts": null,
+      "evidence_state": "pass"
+    }
+  ],
+  "validation_issues": []
+}
