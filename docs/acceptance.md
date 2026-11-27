@@ -1,0 +1,26 @@
+# v0.3 acceptance / handoff
+
+Original specification: `assignment.md` (unchanged). The user explicitly authorized implementation and requested the most complete feasible version. This is a candidate for group review, not a final submission. No assignment of team roles and no teacher approvals invented.
+
+| Requirement | Evidence / current state |
+|---|---|
+| R01–R02 | Actual PA → AST → model → SVG for a selected subset with explicit provisional rules. Not full PA conformance; official contracts outstanding. |
+| R03–R04, R10 | Hierarchical named and unnamed states, nested composites, parallel regions and label gaps. Named first-region separator is provisional O06. |
+| R05 | All specified symbols rendered from explicit model; selected pseudostate PA mappings only, fork/join/entry/exit require explicit topology. Symbol inventory not a legal state machine. |
+| R06–R07 | Explicit geometry supports straight, polyline, curve, self-loop, multiple and cross-boundary transitions; label formatting. Full endpoint/path collision checks not implemented. |
+| R08 | Explicit display lines and internal transitions; preview entry/exit/do/defer/invariant binding; complex behavior semantics not confirmed. |
+| R09 | Submachine reference notation supplied explicitly and flagged provisional. |
+| R11–R12 | Static black/white SVG, no editor or simulation; geometry and long labels require adequate supplied space. |
+| R13 | Optional external layout; simple preview only. No optimization. |
+| R14–R17 | Errors, diagnostics, XML escaping, path syntax, browser input/output, regression tests, modular sources. Approximate text sizing and incomplete geometry/UML validity checks. |
+| R18 | Examples, SVG/model export. |
+
+## Test evidence
+
+- Node v22.16.0: 34 tests passed, no failures (16 original plus 18 new). Tests include actual hierarchical PA, explicit profile required, sequence, guarded alt, behavior binding, submachine classification, nested layout, external layout round trip, malformed SVG path, security escaping and original regression tests.
+- Chromium: DOM smoke tests for seven example/mode buttons, invalid mixed operators, SVG and Model JSON exports, no JS page errors. Browser loaded inline HTML/CSS and data-URL modules, equivalent to generated standalone bundle. Real HTTP navigation was blocked by environment policy, and Windows file opening was not tested. Validate local server and file opening on team computers.
+- Browser screenshot manually inspected: first-region dashed line and state header separated, labels not crossed by separators in the hierarchical sample. No exhaustive visual regression or UML legal-graph certification.
+
+## Outstanding blockers
+
+O01–O18 remain open unless separately confirmed. Full `◉`, `©`, `raise`, `seq`, general reference and continuation semantics, complex pseudo connectivity, official interaction definitions / lexer grammar, upstream geometry contract, UML notation version (submachine, invariant and named pseudo), cross-group integration. O16: tool source v0.3.3 is available, but team-specific IDs, remote and approved process must be checked by team. No finalization without human review. Additional preview flags are proposals and should not be confused with teacher's approved syntax/semantics.

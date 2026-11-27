@@ -1,48 +1,83 @@
-# Pretty State Machine Diagrams — prototype 0.2
+# Pretty State Machine Diagrams v0.3 — extended prototype
 
-This is a second, independently prepared contribution, not an approved complete implementation. The unchanged original project specification is `assignment.md`; the human explicitly authorized a prototype. The original planning-only wording refers to its previous state, not to new authorization. No team roles or official contracts have been decided.
+瀏覽器中的靜態 UML State Machine Diagram 產生器。保留教師需求原文 `assignment.md`；本版本受人類授權開發，但不是核定的完整 PA operational semantics，也不是已驗收的 FINAL。無 npm 套件、後端、資料庫或外部網路服務。
 
-## Run (Windows PowerShell)
+## 快速使用（Windows PowerShell）
 
-Requires Python 3.10+ (local HTTP server) and Node.js 22+ (tests; no npm dependencies).
+1. 解壓縮 ZIP，進入包含 `index.html` 的資料夾。
+2. 執行 `py -m http.server 8000 --bind 127.0.0.1`，開啟 http://127.0.0.1:8000/ 。Ctrl+C 停止。
+3. 預設載入階層 PA 範例；選擇其他範例或更改 PA/metadata 後按 Generate diagram。
+4. Export SVG 匯出向量圖；Export Model JSON 匯出 model/layout（可直接貼入 JSON 模式）。
+5. `node --test tests/core.test.mjs` 執行全部測試（Node.js 22+；不用 npm install）。
+6. 選配：`py tools/build_standalone.py standalone.html` 產生獨立 HTML，可嘗試雙擊瀏覽器開啟；若本機安全政策阻擋 data-URL modules，改用 HTTP Server。不要把生成的 standalone.html 當作主要原始碼。
+
+## 四種輸入模式
+
+| 模式 | 作用 |
+|---|---|
+| 階層 PA | PA → AST → hierarchical model → provisional layout → SVG，必須顯式提供 preview profile |
+| 基本 PA | v0.1/0.2 相容模式：i-number prefix、alt、C 與外部 continuation |
+| PA 語法 / AST | 語法結構檢查、原始字串及 span；不推導語意 |
+| SMD Model + Layout JSON | 渲染已提供的明確模型與座標；上游資料接入點，也是特殊符號、跨階層、自迴圈等測試方式 |
+
+六個圖形範例與一個 AST 範例。圖表本身白底黑線黑字。圖形審查提示只提醒基本連線與尺寸問題，不是形式驗證；符號 inventory 不是一個合法的完整狀態機。模型和座標必須適用，錯誤會顯示診斷，不會無聲地轉成流程圖。
+
+## PA 預覽的暫定資料契約（O01–O15 未核定）
+
+以下是 opt-in 測試規則，不是教授正式語意。未提供必要 profile 或 metadata 時拒絕推導。完整範例請見 `src/extended-example.mjs` 或介面中的階層 PA 範例。
+
+| metadata.preview 欄位 | 可選值 / 預覽效果 |
+|---|---|
+| hierarchy | `composite`：具名 composite / par 包含 region |
+| namedGroup | `entry-state`（明確名稱綁定入口）或 `composite`（具名組為複合狀態）；具名 par 外框仍為 composite |
+| parallel | `orthogonal`：par branches 成為不同 region，不展開 ITG |
+| parallelNames | `region`：具名直接 par branch 的名字屬於 region |
+| rootContinuation | `{kind:"simple",name?:"..."}` 或明確 final/terminate；C 不會自動被解讀成 final |
+| regionCompletion | `{kind:"final"}` 等明確 region 續接端；外框 completion 須指定 final |
+| compositeCompletion | `unlabelled`：在上述明確 completion 約定下，以無 label transition 接外層 continuation |
+| sequence | `continuation`：>> 串接 C 至下一個入口；不能完成的前段拒絕 |
+| guardedAlt | `ordered-pair`：只支援二分支，按提供的兩個原始條件順序；若 interaction metadata 矛盾則拒絕 |
+| behaviorBinding | `entry-state`：entry/exit/do 綁定入口；`behaviorText` 必須提供 action source 對應的顯示文字 |
+| attributeBinding | `entry-state`：defer/invariant 以暫定的文字格式顯示，不執行 |
+| zero | `dead-end`：0 是不續接的未命名 ordinary vertex；非 final |
+| strict | `single-prefix`（可選）：明確選擇單一 interaction strict 的 prefix 預覽；seq 不推導 |
+
+`interactions` 必須逐一提供 interaction 的顯示欄位（例如 `i1:{trigger:"start",guard:"ready",effect:"record()"}`）；空物件代表明確無 label。不得用 ID 代替名字或 guard。`references.A={kind:"submachine",submachine:"Controller",name?:"Use",completeToContinuation?:true}` 只有明確分類才繪成 submachine；無通用 ref resolution。`layout` 可選擇直接提供外部 geometry，否則使用暫定 deterministic preview，不是全域布局最佳化。首具名 region 用額外的虛線分隔 header，是 O06 暫定方案。
+
+支援 prefix、限定 strict、alt、二分支 guarded alt、>>、具名 group、par、entry/exit/do、defer/invariant、明確分類的 ref、initial/choice/junction/history/terminate 與 0/C 的限定規則。不能由這些規則可靠推導的情況會報錯；例如 pseudo(fork/join/entryP/exitP) 的 PA ownership/connected topology、raise 的語意、seq、◉/©、複雜 branch 語意、完整條件詞法。這些可由上游已確認 Model + Layout 提供正確圖形，而非猜測。無 AD/SD 執行、編輯、拖曳、形式驗證或 ITG。
+
+## Model + Layout JSON（v0.1/0.2 相容，尚待共同核定）
+
+```
+{model:{vertices:[{id,kind,name?,region?,behaviors?,internalTransitions?,submachine?,boundaryOwner?}],regions:[{id,parent?,name?}],transitions:[{id,source,target,label?}]},layout:{width,height,vertices:{[id]:{x,y,width,height,nameAnchor?}},regions:{[id]:{x,y,width,height,separator?}},transitions:{[id]:{path,labelX?,labelY?}}}}
+```
+
+- `kind`: simple/composite/submachine/final/initial/choice/junction/shallowH/deepH/fork/join/entryP/exitP/terminate. `name` 與內部 ID 分離，無 name 不顯示 ID；`behaviors` 是已明確提供的顯示文字；`internalTransitions` 是 label object array（不畫成外部 self loop）。
+- `region` 指向 parent region；region 的 `parent` 指向 composite。boundaryOwner 是 entry/exit point 的 composite/submachine ID；全域 geometry 必須由上游正確提供。
+- `separator`: x1,y1,x2,y2；具名時需要 gapStart/gapEnd（沿線距離）及 labelX/labelY。若無 separator 則具名 region 診斷。未命名只畫虛線。
+- `label`: trigger/guard/effect 的原始文字，guard 不含外層方括號，effect 不含前置斜線。`path` 是明確供應的 SVG path（空格分開的 arc flags），包括曲線、自迴圈、跨界及多重轉移。Renderer 不重排 geometry。
+- 輸入文字經 XML escape，不執行 PA action/guard。白色 SVG 背景，黑色符號、線、字，箭頭一致。內部 ID 可留於 SVG data attributes，但不是可見名稱。
+
+## 檔案架構
+
+- `index.html` / `styles.css` / `src/main.mjs`：UI、輸入、展示、診斷、匯出
+- `src/pa.mjs`：原有基本 PA 模式；`src/syntax.mjs`：語法 AST（暫定詞法）
+- `src/hierarchical.mjs`：opt-in AST-to-model adapter；`src/preview-layout.mjs`：暫定幾何
+- `src/renderer.mjs`：SVG；`src/geometry.mjs`：尺寸與 ownership 診斷；`src/svg-path.mjs`：path 語法檢查；`src/audit.mjs`：額外連線及文字警告
+- `src/examples.mjs` / `src/extended-example.mjs`：人工 fixtures 與真實 PA 預覽
+- `tests/core.test.mjs`：34 Node tests；`checks.json`：groupctl v0.3.3 checks-file，執行同一套測試
+- `tools/build_standalone.py`：獨立展示頁生成器
+- `docs/acceptance.md`：需求對應、測試證據、剩餘限制及交接
+
+## groupctl 發布（已有正式 repo 的組員）
+
+保留原 repo、`.git/`、`.group/`、個人分支及 Agent Skills。不要把這個 ZIP 的內容直接覆蓋有組員修改的資料夾。先在乾淨個人工作分支執行 `groupctl sync`、`groupctl status --format text`。使用另外提供的 v0.2→v0.3 patch，先 `git apply --check <patch>`，成功才 `git apply <patch>`。若尚在 v0.1，先套用 v0.1→v0.2 更新，或由 AI 依實際差異審查合併，不能強制覆蓋。若其他組員尚未 join，應邀請同一個 GitHub repo，非各自建立 repo。測試及審查 diff 後執行：
 
 ```powershell
 node --test tests/core.test.mjs
-py -m http.server 8000 --bind 127.0.0.1
+groupctl pub --dry-run
+groupctl pub --summary "Extend hierarchical PA preview and UML rendering v0.3" --draft --interface-change "Opt-in PA preview profile; existing model/layout preserved" --known-issue "Formal PA semantics and upstream layout contract remain open"
+groupctl status --format text
 ```
 
-Open http://127.0.0.1:8000/ in your browser. Stop the server with Ctrl+C.
-
-## Inputs
-
-- **PA example**: experimental adapter for the explicitly documented prefix and unguarded alternative examples; only identifiers `i` followed by digits, dot, parentheses, `alt` and `C` are accepted. `C` needs an explicit externally supplied continuation (ordinary state in this prototype). The source and every nonterminal inferred state have no generated display names. Supply an `interactions` object with an explicit entry for each interaction (trigger/guard/effect optional raw strings; an empty object means no visible label). Missing metadata is diagnosed. The preview positions nodes by a simple depth-based provisional layout, not a routing optimizer or official interface.
-- **Orthogonal fixture**: explicit, manually prepared model and global-coordinate layout demonstrating composite and nested states, region separation with label gaps, ordinary and unnamed states, behavior display lines, choices, transitions, final and self-loop. Not derived from PA. First region unnamed avoids the open first-region label rule.
-- **Symbol fixture**: independent symbol inventory for initial, final, terminate, choice, junction, shallow/deep history, fork/join, entry/exit points and tentative submachine notation. The inventory is not a legal connected machine or a test of their PA mapping. Submachine notation is flagged as provisional.
-- **SMD Model + Layout JSON**: paste/edit the JSON loaded by a fixture, then Generate. The schema is a prototype only, as described below. Export SVG saves the current rendered diagram.
-
-## Provisional JSON contract
-
-`{model:{vertices:[{id,kind,name?,region?,behaviors?,submachine?}],regions:[{id,parent?,name?}],transitions:[{id,source,target,label?}]},layout:{width,height,vertices:{[id]:{x,y,width,height,nameAnchor?}},regions:{[id]:{x,y,width,height,separator?}},transitions:{[id]:{path,labelX?,labelY?}}}}`.
-
-`kind`: simple/composite/submachine/final/initial/choice/junction/shallowH/deepH/fork/join/entryP/exitP/terminate. A region's parent is the containing composite; a vertex's `region` identifies its parent region. `behaviors` are explicitly supplied display lines, not evaluated code. Region separator uses x1,y1,x2,y2; named separators require gapStart/gapEnd distances from the first endpoint and labelX/labelY. A transition path is supplied as SVG path data; label is `{trigger?,guard?,effect?}`. Layout must provide correct symbol boundaries, paths, and adequate canvas and text spacing. Geometry checks are deliberately partial. No official cross-group contract is asserted.
-
-## Source and tests
-
-`src/pa.mjs`: limited lexer/parser/AST/builder/temporary layout. `src/renderer.mjs`: SVG string generation, explicit hierarchy and symbol drawing, basic validation and escaping. `src/examples.mjs`: illustrative fixtures. `src/main.mjs`: browser input and export. `tests/core.test.mjs`: 16 automated tests (Node built-in test runner). `checks.json`: groupctl 0.3.3 checks-file argument list, no shell.
-
-## Known limitations / next work
-
-- R01/R02 are partial: no full grammar or official semantics for par, >>, names, strict, guards on alt, pseudo, refs, behaviors, 0/◉/©; unknown input is rejected. No upstream adapter or actual approved layout yet. The preview does not map C to final.
-- R03–R11: explicit fixture rendering covers representative structures and symbol types, not exhaustive UML conformance, connectivity/ownership checks, full text metrics/collision detection, internal-transition semantics, named pseudostates, first-region labels or verified submachine notation. External layout must provide valid paths, bounds and text spacing. The supplied examples are display fixtures, not complete model-validity proofs.
-- R12/R13/R15: static SVG, no editing, optional export, basic temporary layout. Long labels and dense graphs can overlap; no advanced layout. R14/R17: partial diagnostics and automated tests; comprehensive visual/E2E acceptance still needed.
-- O01–O18 remain open unless formally clarified. Do not use this prototype as a final group submission. Review the original spec and coordinate with upstream groups before replacing interfaces.
-
-## v0.2 changes (draft contribution)
-
-- `src/syntax.mjs`: separate **syntax-only** AST inspection, retaining grouping, quoted name lexemes, source spans, homogeneous `par`/`alt`/`>>`, `strict`, `seq`, explicit pseudostates, references, raise, entry/exit/do and the four distinct terminal tokens. Lexical conventions are provisional (i-number interaction IDs, simple reference IDs, quoted names with limited escapes). Guarded alternatives, defer/invariant attributes, AD/SD constructs and unknown condition grammar remain unsupported. Syntax inspection does not build an SMD or assert approved semantics. The original PA diagram mode is unchanged.
-- `src/geometry.mjs`: global-coordinate containment, sibling-region overlap, canvas and boundary-owner diagnostics. Optional `boundaryOwner` is a composite/submachine vertex ID on an entry/exit point; its center is checked against the rectangular owner bounds (approximation, not rounded-corner intersection). Warnings do not repair or optimize layout.
-- Optional `internalTransitions` on ordinary/composite/submachine vertices: array of explicit label objects (`trigger`, `guard`, `effect`), rendered as compartment lines rather than external edges. Existing `behaviors` strings remain supported. No PA behavior mapping is implied.
-- Boundary fixture and fork/join fixture illustrate connected cross-boundary and orthogonal structures using explicit model/layout data, not a full UML legality proof.
-- 16 Node tests passed on Node 22.16.0. Chromium DOM smoke test passed using inline HTML/CSS and data-URL modules: original PA example, 4 model fixtures, AST inspection, malformed AST input and SVG export. HTTP navigation was blocked by the execution environment; run the documented local server to verify real deployment. No complete visual regression suite or real GitHub upload has been performed.
-
-These are backwards-compatible optional extensions to the provisional v0.1 JSON interface; O01–O18 remain open. The group should review the new AST representation and geometry fields before adopting them as a common contract. Do not run FINAL for this draft.
+發布不是整合或 FINAL；保留 change ID 供組員 Review / Integration。不要用本版假裝已達全部 MUST。正式語意、正式 geometry 介面、UML conformance 與跨組整合仍須確認。
