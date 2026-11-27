@@ -21,7 +21,7 @@ export function compilePA(source,metadata){
  function composite(body,reg,cont,name){if(p.hierarchy!=='composite')fail(body,'named group/par needs explicit hierarchy=composite profile O05/O09');const id=add('composite',reg,name===undefined?{}:{name});
   if(body.kind==='chain'&&body.operator==='par'){
    if(p.parallel!=='orthogonal')fail(body,'par needs explicit parallel=orthogonal profile O09');
-   for(const [index,branch] of body.children.entries()){let a=branch,n;if(a.kind==='group'&&a.names.length&&!a.attributes?.length){if(p.parallelNames!=='region')fail(a,'parallel branch name binding O05 requires parallelNames=region');n=groupName(a);a=a.child;}if(index===0&&n)diagnostics.push('OPEN O06: first named region uses a provisional dashed separator below the state header.');regionBody(a,id,n);}
+   for(const [index,branch] of body.children.entries()){let a=branch,n;if(a.kind==='group'&&a.names.length){if(a.attributes?.length)fail(a,'parallel branch with both name and attributes has no confirmed binding O04/O05; separate region name and state attributes into nested groups');if(p.parallelNames!=='region')fail(a,'parallel branch name binding O05 requires parallelNames=region');n=groupName(a);a=a.child;}if(index===0&&n)diagnostics.push('OPEN O06: first named region uses a provisional dashed separator below the state header.');regionBody(a,id,n);}
   }else regionBody(body,id);
   if(reachesC(body)){if(p.compositeCompletion!=='unlabelled'||p.regionCompletion?.kind!=='final')fail(body,'composite completion requires explicit final region endpoint and unlabelled completion policy O09');if(!cont)fail(body,'missing external continuation');edge(id,cont);}
   return id;
