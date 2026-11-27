@@ -6,7 +6,7 @@ const textWidth=(s,ascii=7,wide=13)=>Array.from(s??'').reduce((w,c)=>w+(/[^\x00-
 function hashId(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(16);}
 const need=(o,keys,what)=>{if(!o||!keys.every(k=>num(o[k])))throw Error(`Layout: missing/invalid ${what}`);return o;};
 const attr=(key,value)=>` ${key}="${esc(value)}"`;
-const text=(x,y,s,anchor='middle',size=14)=>`<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" dominant-baseline="middle">${esc(s)}</text>`;
+const text=(x,y,s,anchor='middle',size=14,extra='')=>`<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" dominant-baseline="middle"${extra}>${esc(s)}</text>`;
 const rect=(g,rx=0)=>`<rect x="${g.x}" y="${g.y}" width="${g.width}" height="${g.height}" rx="${rx}"/>`;
 const circle=(x,y,r,fill='white')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/>`;
 const line=(x1,y1,x2,y2,extra='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" ${extra}/>`;
@@ -37,7 +37,7 @@ export function render(model,layout,options={}){
     const unitY = dy / L;
     const titleCenter = (s.labelX - s.x1) * unitX + (s.labelY - s.y1) * unitY;
     // 上游可提供同一字型量測的包圍盒。未提供時沿用估算值。
-    const bounds = s.labelBounds;
+    const bounds = s.labelBounds === undefined ? options?.regionLabelBounds?.get(r.id) : s.labelBounds;
     if (bounds !== undefined) checkBox(bounds,`region label bounds ${r.id}`);
     const padding = s.labelPadding === undefined ? 6 : s.labelPadding;
     if (!num(padding) || padding < 0) throw Error(`Layout: invalid region label padding ${r.id}`);
@@ -55,7 +55,7 @@ export function render(model,layout,options={}){
 
     if (gapStart > 0) layers.background.push(line(s.x1, s.y1, s.x1 + gapStart * unitX, s.y1 + gapStart * unitY, dash));
     if (gapEnd < L) layers.background.push(line(s.x1 + gapEnd * unitX, s.y1 + gapEnd * unitY, s.x2, s.y2, dash));
-    layers.labels.push(text(s.labelX, s.labelY, r.name));
+    layers.labels.push(text(s.labelX, s.labelY, r.name, 'middle', 14, attr('data-region-label', r.id)));
   }
   for(const v of ordered){const g=geo(v.id),cx=g.x+g.width/2,cy=g.y+g.height/2,r=Math.min(g.width,g.height)/2;let shape='';let dest=layers.symbols;
     if(['simple','composite','submachine'].includes(v.kind)){shape=rect(g,11);if(v.kind==='composite')dest=layers.background;const behavior=v.behaviors??[];if(!Array.isArray(behavior)||!behavior.every(s=>typeof s==='string'))throw Error(`Model: behavior display lines invalid ${v.id}`);const internal=v.internalTransitions??[];if(!Array.isArray(internal))throw Error(`Model: invalid internal transitions ${v.id}`);const internalLines=[];for(const item of internal){const labelText=formatLabel(item);if(!labelText)diagnostics.push(`Model: empty internal transition ignored on ${v.id}`);else internalLines.push(labelText);}const lines=[...behavior,...internalLines];
@@ -73,7 +73,7 @@ export function render(model,layout,options={}){
     dest.push(`<g data-vertex="${esc(v.id)}" data-kind="${esc(v.kind)}">${shape}</g>`);
     if(v.kind==='composite')for(const r of rs.values())if(r.parent===v.id)drawRegion(r);
   }
-  for(const t of ts.values()){if(!vs.has(t.source)||!vs.has(t.target))throw Error(`Model: invalid endpoint ${t.id}`);const g=layout.transitions?.[t.id];if(!g||typeof g.path!=='string'||!/^\s*M\s*[-\d.]/.test(g.path)||!/^[MmLlHhVvCcSsQqTtAaZz\d.,+\-\sEe]+$/.test(g.path))throw Error(`Layout: invalid path ${t.id}`);try{validatePath(g.path);}catch(e){throw Error(`Layout: invalid path ${t.id}: ${e.message}`);}const l=formatLabel(t.label);layers.edges.push(`<g data-transition="${esc(t.id)}">${path(g.path,`fill="none" marker-end="url(#${esc(markerId)})"`)}</g>`);if(l){need(g,['labelX','labelY'],`label anchor ${t.id}`);layers.labels.push(text(g.labelX,g.labelY,l,'middle',13));}}
+  for(const t of ts.values()){if(!vs.has(t.source)||!vs.has(t.target))throw Error(`Model: invalid endpoint ${t.id}`);const g=layout.transitions?.[t.id];if(!g||typeof g.path!=='string'||!/^\s*M\s*[-\d.]/.test(g.path)||!/^[MmLlHhVvCcSsQqTtAaZz\d.,+\-\sEe]+$/.test(g.path))throw Error(`Layout: invalid path ${t.id}`);try{validatePath(g.path);}catch(e){throw Error(`Layout: invalid path ${t.id}: ${e.message}`);}const l=formatLabel(t.label);layers.edges.push(`<g data-transition="${esc(t.id)}">${path(g.path,`fill="none" marker-end="url(#${esc(markerId)})"`)}</g>`);if(l){need(g,['labelX','labelY'],`label anchor ${t.id}`);layers.labels.push(text(g.labelX,g.labelY,l,'middle',13,attr('data-transition-label',t.id)));}}
   const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${layout.width} ${layout.height}" role="img" aria-label="State machine diagram" style="background:white"><rect width="100%" height="100%" fill="white"/><defs><marker id="${esc(markerId)}" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="black" stroke-width="1.5"/></marker></defs><g stroke="black" stroke-width="1.5" fill="white" stroke-linejoin="round" font-family="Arial, sans-serif">${layers.background.join('')}${layers.edges.join('')}${layers.symbols.join('')}<g fill="black" stroke="none">${layers.labels.join('')}</g></g></svg>`;
   return {svg,diagnostics:[...new Set([...diagnostics,...geometryDiagnostics(model,layout)])]};
 }

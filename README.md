@@ -90,3 +90,7 @@ Python 3 可用來啟動靜態 HTTP Server，Node.js 22+ 用於測試，Chrome �
 - [外部 Model + Layout 介面與範例](docs/layout-interface.md)
 - [待核定的 PA 語意與 UML 表示](docs/open-semantics.md)
 - [驗收範圍與報告](docs/acceptance.md)
+
+## Chrome 回歸驗收
+
+安裝 Chrome 及 Node.js 22 以上後，在專案根目錄執行 `node tests/browser.mjs`。如果 Chrome 路徑與預設值不同，可在執行前設定環境變數 `T23_CHROME` 為 Chrome 執行檔的完整路徑。腳本使用獨立設定檔並自行啟停本機 HTTP Server，會在 `.group/local/browser-evidence/` 留下瀏覽器版本、逐案輸入與結果、截圖及匯出檔。任一案例失敗時，腳本會以非零狀態離開。這套驗收可獨立執行，groupctl 的預設驗證仍為 Node 單元測試。

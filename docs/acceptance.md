@@ -28,3 +28,7 @@ O01–O18 remain open unless separately confirmed. Full `◉`, `©`, `raise`, `s
 ## 本機驗收增補
 
 基準為 P02 C-P02-2c2551f25e 的 941a5fd，加上 t23-v031 的本機修正。43 項 Node、20 項 Chrome HTTP 全部通過。瀏覽器實測包括 PA、錯誤輸入、固定的外部 Layout、Model JSON 重新載入及 SVG 下載。綜合案例在 Chrome 檢查標籤範圍、箭頭 marker、跨界邊、分隔線與自我轉移。獨立符號區用來比較輪廓，未連線符號會正常產生拓樸提示。完整截圖、輸入、輸出與版本資訊見上層 DELIVERY.md 與 evidence 目錄。
+
+Chrome 23 個案例可直接從 repo 以 `node tests/browser.mjs` 重跑。新增的案例確認斜向分隔線留白涵蓋瀏覽器量測的中英混排文字，另針對長轉移標籤檢查實際量測的超界診斷。組員可從 `.group/local/browser-evidence/browser-results.json` 查核逐案輸入與結果。
+
+案例 22 使用 tests/branching-pseudostates.json 檢查 Choice 菱形、Junction 小實心圓、guard 與路徑端點。案例 23 將同一條邊的起點放入狀態框內、終點停在菱形外，確認頁面分別指出 source、target、轉移 ID 與節點 ID。
