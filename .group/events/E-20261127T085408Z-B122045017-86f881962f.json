@@ -1,0 +1,68 @@
+{
+  "protocol_version": "0.1",
+  "event_id": "E-20261127T085408Z-B122045017-86f881962f",
+  "event_type": "change_published",
+  "group_id": "G01",
+  "person_id": "B122045017",
+  "created_at": "2026-11-27T08:54:08.415612Z",
+  "related_events": [],
+  "change_id": "C-B122045017-71015d3c83",
+  "branch": "people/B122045017/work123",
+  "commit": "7530e3a96c71bc77ffc364f1f5ce0f98b24f8824",
+  "summary": "Consolidate all seven examples into a dropdown selector",
+  "base_commit": "63a24d14a5a571c284786a49410a19c21a330b43",
+  "files_changed": [
+    ".agents/skills/group-collaboration/SKILL.md",
+    ".agents/skills/group-collaboration/references/commands.md",
+    ".gitignore",
+    "AGENTS.md",
+    "AGENT_COLLABORATION.md",
+    "README.md",
+    "docs/acceptance.md",
+    "docs/comprehensive-layout.json",
+    "docs/layout-interface.md",
+    "docs/open-semantics.md",
+    "index.html",
+    "src/audit.mjs",
+    "src/examples.mjs",
+    "src/extended-example.mjs",
+    "src/geometry.mjs",
+    "src/hierarchical.mjs",
+    "src/main.mjs",
+    "src/pa.mjs",
+    "src/preview-layout.mjs",
+    "src/renderer.mjs",
+    "src/svg-path.mjs",
+    "src/syntax.mjs",
+    "src/transition-geometry.mjs",
+    "styles.css",
+    "tests/branching-pseudostates.json",
+    "tests/browser.mjs",
+    "tests/core.test.mjs",
+    "tests/nested-orthogonal.json",
+    "tools/build_standalone.py"
+  ],
+  "interface_changes": [],
+  "tests_run": [
+    "[\"node\", \"--test\", \"tests/core.test.mjs\"]"
+  ],
+  "known_issues": [],
+  "proposed_for_integration": true,
+  "validation": {
+    "automated_result": "pass",
+    "results": [
+      {
+        "argv": [
+          "node",
+          "--test",
+          "tests/core.test.mjs"
+        ],
+        "exit_code": 0,
+        "stdout": "✔ prefix and alternatives preserve shared source without inserted choice (2.3263ms)\n✔ explicit C continuation and labels required (0.2789ms)\n✔ unsupported grammar and malformed input are diagnosed (0.5542ms)\n✔ label combinations and invalid preformatted guard (0.1424ms)\n✔ orthogonal fixture: nesting, region gap, unnamed node and deterministic SVG (1.2371ms)\n✔ all explicit UML symbol kinds (0.3003ms)\n✔ unknown kind, missing geometry, invalid endpoint, cyclic ownership reject (0.5432ms)\n✔ escape user strings rather than injecting markup (0.2734ms)\n✔ syntax-only AST retains hierarchy, name lexeme, par and span (0.48ms)\n✔ syntax distinguishes all terminal tokens without assigning semantics (0.3065ms)\n✔ syntax supports strict, seq, >>, pseudo branches and behavior structures (0.163ms)\n✔ syntax rejects mixed chains, malformed pseudo and unconfirmed condition grammar (0.1683ms)\n✔ boundary example supports explicit boundary ownership and internal transition text only (0.3319ms)\n✔ fork and join fixture preserves explicit orthogonal regions and edges (0.3078ms)\n✔ geometry flags out-of-region vertices, overlap, and detached boundary points (0.592ms)\n✔ geometry warns of outside canvas and text sizing (0.4508ms)\n✔ extended PA produces an actual hierarchical SMD with two named regions, no flattened product (1.756ms)\n✔ extended PA refuses implicit profile and undeclared semantics (0.1539ms)\n✔ sequence connects C to next entry, not directly to final (0.184ms)\n✔ non-completing sequence prefix is rejected rather than drawing disconnected continuation (0.0574ms)\n✔ 0 preview is an unnamed dead end and never implicitly final (0.1008ms)\n✔ explicit pseudostates render without synthesized symbols (0.1772ms)\n✔ initial trigger and topology-dependent pseudo are rejected in PA mode (0.1046ms)\n✔ opaque guarded alt keeps raw conditions and requires opt-in binding (0.2754ms)\n✔ defer/invariant attributes keep explicit display text on state, not edges (0.1364ms)\n✔ reference requires explicit submachine classification (0.1319ms)\n✔ entry-state name must not overwrite root continuation (0.0626ms)\n✔ multiple explicit hierarchy levels survive rendering (0.2915ms)\n✔ external layout is accepted without rearrangement and rendered round-trip (0.5389ms)\n✔ audit reports invalid initial trigger and disconnected pseudostates (0.2238ms)\n✔ render has opaque white SVG background and rejects array labels (0.1652ms)\n✔ strict single-prefix is opt-in; seq remains syntax-only (0.1389ms)\n✔ named first region separator is separated from composite solid header (0.2235ms)\n✔ malformed SVG path is rejected; supported curves and arcs retain syntax (0.2537ms)\n✔ CJK/Unicode region name checks wide character width in separator gap (0.6058ms)\n✔ empty internal transitions and non-state behaviors are diagnosed rather than silently rendered or dropped (0.1988ms)\n✔ SVG marker IDs are deterministic per diagram, distinct across diagrams, and accept optional markerId (0.6063ms)\n✔ parallel branch with both name and attributes requires explicit nesting instead of silently dropping region name (0.2327ms)\n✔ opaque condition list preserves commas inside brace sets and single-quoted strings and rejects unclosed quotes (0.1033ms)\n✔ audit handles missing or partial layout geometry defensively without throwing TypeError (0.0832ms)\n✔ external label bounds widen a vertical divider without moving its anchor or input geometry (0.4168ms)\n✔ a long composite behavior expands default preview geometry (0.2675ms)\n✔ preview semantic adapter returns model and AST without layout (0.1075ms)\nℹ tests 43\nℹ suites 0\nℹ pass 43\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 72.6191\n",
+        "stderr": "",
+        "counts": null,
+        "evidence_state": "pass"
+      }
+    ]
+  }
+}
