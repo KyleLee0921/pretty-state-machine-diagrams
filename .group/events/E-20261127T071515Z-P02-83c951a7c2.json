@@ -1,0 +1,32 @@
+{
+  "protocol_version": "0.1",
+  "event_id": "E-20261127T071515Z-P02-83c951a7c2",
+  "event_type": "review",
+  "group_id": "G01",
+  "person_id": "P02",
+  "created_at": "2026-11-27T07:15:15.831680Z",
+  "related_events": [
+    "E-20261127T070250Z-P01-1d910cda2b"
+  ],
+  "change_id": "C-P01-48b60daeb2",
+  "verdict": "accept_with_changes",
+  "summary": "Strong v0.3 prototype advancement: all 34 automated tests pass in isolated worktree (E-20261127T071413Z-P02-20aa56b42c). Resolves several v0.2 review items (updated README/docs/acceptance.md, fixed guarded-alt operator check, added opaque white SVG background rect, array label check, strict SVG path validation, and opt-in hierarchical PA-to-SMD compiler preserving MUST/OPEN boundaries). Accept with changes for remaining minor defects, edge cases, compressed single-line formatting, and pending local HTTP browser visual check.",
+  "issues": [
+    "[Defect][src/renderer.mjs] Region name gap width check (r.name.length*7+12) still assumes ASCII width and underestimates CJK/Unicode region names, inconsistent with preview-layout.mjs/audit.mjs/behavior width checks.",
+    "[Defect][src/renderer.mjs] Empty objects ({}) in internalTransitions still emit blank compartment rows; behaviors/internalTransitions on pseudostates remain silently ignored.",
+    "[Defect][src/hierarchical.mjs] In composite(), a named par branch that also carries defer/invariant attributes bypasses parallelNames=region binding and silently attaches the name to the inner entry state inside an unnamed region.",
+    "[Defect][src/syntax.mjs] rawList() does not track quoted strings inside opaque [...], so a comma inside a quoted string literal splits the condition list prematurely.",
+    "[Defect][src/audit.mjs] audit(model, layout) assumes layout.vertices[v.id] and layout.transitions[t.id] always exist and can throw TypeError if called independently of render().",
+    "[Risk][Collaboration/Formatting] New and modified source/test/HTML/CSS files remain in compressed single-line style, raising Git merge conflict risk across teammates.",
+    "[Risk][Architecture] src/pa.mjs retains a separate legacy parser alongside src/syntax.mjs; hardcoded SVG <marker id='arrow'> remains in src/renderer.mjs.",
+    "[Evidence] Local HTTP server browser rendering and visual verification of all v0.3 modes and exports still need to be executed on a team machine."
+  ],
+  "tests_run": [
+    "groupctl test C-P01-48b60daeb2 (node --test tests/core.test.mjs on Node v26.13.1): 34/34 pass, 0 fail (event E-20261127T071413Z-P02-20aa56b42c)"
+  ],
+  "inspected_commit": "c4bd039f484bfa1b33098f7e048554cf3e767521",
+  "evidence": [
+    "Inspected full diff 87285dd..c4bd039 across all 15 non-event files (README.md, docs/acceptance.md, index.html, styles.css, src/audit.mjs, src/extended-example.mjs, src/hierarchical.mjs, src/main.mjs, src/preview-layout.mjs, src/renderer.mjs, src/svg-path.mjs, src/syntax.mjs, tests/core.test.mjs, tools/build_standalone.py, .gitignore) against assignment.md.",
+    "Isolated automated test run published as E-20261127T071413Z-P02-20aa56b42c (34/34 pass)."
+  ]
+}
