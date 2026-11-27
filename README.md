@@ -22,6 +22,7 @@
 
 六個圖形範例與一個 AST 範例。圖表本身白底黑線黑字。圖形審查提示只提醒基本連線與尺寸問題，不是形式驗證；符號 inventory 不是一個合法的完整狀態機。模型和座標必須適用，錯誤會顯示診斷，不會無聲地轉成流程圖。
 
+
 ## PA 預覽的暫定資料契約（O01–O15 未核定）
 
 以下是 opt-in 測試規則，不是教授正式語意。未提供必要 profile 或 metadata 時拒絕推導。完整範例請見 `src/extended-example.mjs` 或介面中的階層 PA 範例。
@@ -56,6 +57,7 @@
 - `region` 指向 parent region；region 的 `parent` 指向 composite。boundaryOwner 是 entry/exit point 的 composite/submachine ID；全域 geometry 必須由上游正確提供。
 - `separator`: x1,y1,x2,y2；具名時需要 gapStart/gapEnd（沿線距離）及 labelX/labelY。若無 separator 則具名 region 診斷。未命名只畫虛線。
 - `label`: trigger/guard/effect 的原始文字，guard 不含外層方括號，effect 不含前置斜線。`path` 是明確供應的 SVG path（空格分開的 arc flags），包括曲線、自迴圈、跨界及多重轉移。Renderer 不重排 geometry。
+- 渲染器也可以 `render(model, layout, {markerId})` 接受可選 markerId；自訂值須符合 XML ID 格式，未指定時會依圖表內容產生穩定 ID。
 - 輸入文字經 XML escape，不執行 PA action/guard。白色 SVG 背景，黑色符號、線、字，箭頭一致。內部 ID 可留於 SVG data attributes，但不是可見名稱。
 
 ## 檔案架構

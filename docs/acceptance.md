@@ -18,6 +18,7 @@ Original specification: `assignment.md` (unchanged). The user explicitly authori
 ## Test evidence
 
 - Node v22.16.0: 34 tests passed, no failures (16 original plus 18 new). Tests include actual hierarchical PA, explicit profile required, sequence, guarded alt, behavior binding, submachine classification, nested layout, external layout round trip, malformed SVG path, security escaping and original regression tests.
+- 審查追修（Node v26.13.1）：41/41 項測試通過，0 失敗。新增情境涵蓋 Unicode region 標籤寬度、空內部轉移、parallel 名稱與 attributes 衝突、opaque condition 引號與嵌套括號、不完整 layout 的 audit、marker ID 與小寫 SVG moveto。
 - Chromium: DOM smoke tests for seven example/mode buttons, invalid mixed operators, SVG and Model JSON exports, no JS page errors. Browser loaded inline HTML/CSS and data-URL modules, equivalent to generated standalone bundle. Real HTTP navigation was blocked by environment policy, and Windows file opening was not tested. Validate local server and file opening on team computers.
 - Browser screenshot manually inspected: first-region dashed line and state header separated, labels not crossed by separators in the hierarchical sample. No exhaustive visual regression or UML legal-graph certification.
 
