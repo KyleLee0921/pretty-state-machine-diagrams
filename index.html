@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pretty State Machine Diagrams</title><link rel="stylesheet" href="styles.css"></head>
+<body><header><div class="eyebrow">STATE MACHINE DIAGRAMS / v0.3</div><h1>Pretty State Machine Diagrams</h1><p>Process Algebra → Hierarchical SMD → SVG · 靜態 UML 狀態機圖</p></header>
+<main><section class="inputs"><h2>1. 選擇輸入與範例</h2><div class="toolbar"><button id="hierarchical-example">階層 PA 範例</button><button id="pa-example">基本 PA 範例</button><button id="orthogonal-example">巢狀與正交</button><button id="symbols-example">特殊符號</button><button id="boundary-example">邊界與內部行為</button><button id="parallel-example">Fork / Join</button><button id="syntax-example">AST 範例</button></div>
+<label>Input mode<select id="mode"><option value="extended">階層 PA（暫定轉換規則）</option><option value="pa">基本 PA（v0.1 相容）</option><option value="syntax">PA 語法 / AST 檢查</option><option value="json">SMD Model + Layout JSON</option></select></label>
+<label id="source-label">Process Algebra<textarea id="source" spellcheck="false"></textarea></label><label id="metadata-label">Interaction metadata / preview profile<textarea id="metadata" spellcheck="false"></textarea></label>
+<label class="inline"><input type="checkbox" id="audit" checked> 顯示額外的圖形與連線審查提示</label>
+<div class="toolbar"><button id="render" class="primary">Generate diagram</button><button id="download" disabled>Export SVG</button><button id="export-model" disabled>Export Model JSON</button></div>
+<p class="hint">階層 PA 需明確指定 preview profile；未核定的 PA 語意不會默認。Model + Layout 可接收上游資料。符號展示並非完整合法狀態機。圖形是靜態的，不包含自動布局最佳化或執行模擬。</p></section>
+<section class="output"><h2>2. 圖形與診斷</h2><div id="diagnostic" role="status" aria-live="polite"></div><pre id="ast" hidden aria-label="Parsed AST"></pre><div id="diagram" aria-label="Diagram output"></div><details id="model-details" hidden><summary>查看中間資料（SMD Model + Layout）</summary><pre id="model-output"></pre></details></section></main><script type="module" src="src/main.mjs"></script></body></html>

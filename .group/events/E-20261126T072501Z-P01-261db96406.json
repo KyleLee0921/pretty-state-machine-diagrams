@@ -1,0 +1,53 @@
+{
+  "protocol_version": "0.1",
+  "event_id": "E-20261126T072501Z-P01-261db96406",
+  "event_type": "change_published",
+  "group_id": "G01",
+  "person_id": "P01",
+  "created_at": "2026-11-26T07:25:01.507925Z",
+  "related_events": [],
+  "change_id": "C-P01-4f93db2971",
+  "branch": "people/P01/work",
+  "commit": "a90c898c5f3ca049664c02a71b39064d7021aa0b",
+  "summary": "Implement initial UML SVG renderer and limited PA preview",
+  "base_commit": "63a24d14a5a571c284786a49410a19c21a330b43",
+  "files_changed": [
+    ".agents/skills/group-collaboration/SKILL.md",
+    ".agents/skills/group-collaboration/references/commands.md",
+    "AGENTS.md",
+    "AGENT_COLLABORATION.md",
+    "README.md",
+    "index.html",
+    "src/examples.mjs",
+    "src/main.mjs",
+    "src/pa.mjs",
+    "src/renderer.mjs",
+    "styles.css",
+    "tests/core.test.mjs"
+  ],
+  "interface_changes": [],
+  "tests_run": [
+    "[\"node\", \"--test\", \"tests/core.test.mjs\"]"
+  ],
+  "known_issues": [
+    "PA semantics and layout contracts are not yet approved"
+  ],
+  "proposed_for_integration": false,
+  "validation": {
+    "automated_result": "pass",
+    "results": [
+      {
+        "argv": [
+          "node",
+          "--test",
+          "tests/core.test.mjs"
+        ],
+        "exit_code": 0,
+        "stdout": "✔ prefix and alternatives preserve shared source without inserted choice (2.3505ms)\n✔ explicit C continuation and labels required (0.416ms)\n✔ unsupported grammar and malformed input are diagnosed (0.8187ms)\n✔ label combinations and invalid preformatted guard (0.2011ms)\n✔ orthogonal fixture: nesting, region gap, unnamed node and deterministic SVG (1.0376ms)\n✔ all explicit UML symbol kinds (0.3925ms)\n✔ unknown kind, missing geometry, invalid endpoint, cyclic ownership reject (1.0388ms)\n✔ escape user strings rather than injecting markup (0.2446ms)\nℹ tests 8\nℹ suites 0\nℹ pass 8\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 97.5628\n",
+        "stderr": "",
+        "counts": null,
+        "evidence_state": "pass"
+      }
+    ]
+  }
+}
