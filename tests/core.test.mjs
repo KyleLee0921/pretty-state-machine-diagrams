@@ -47,3 +47,43 @@ test('SVG marker IDs are deterministic per diagram, distinct across diagrams, an
 test('parallel branch with both name and attributes requires explicit nesting instead of silently dropping region name',()=>{assert.throws(()=>extended('(["Motor", defer[timeout]]: i1 . C) par (i3 . C)'),/O04\/O05/);const d=extended('(["Motor"]: ([defer[timeout]]: i1 . C)) par (i3 . C)');assert.equal(d.model.regions[0].name,'Motor');const st=d.model.vertices.find(v=>v.behaviors?.includes('timeout / defer'));assert.ok(st&&st.region===d.model.regions[0].id);});
 test('opaque condition list preserves commas inside brace sets and single-quoted strings and rejects unclosed quotes',()=>{const s="(i1 . C) alt [x in {1, 2}, msg == 'a, b'] (i3 . C)";const ast=inspectPA(s,{opaqueConditions:true});assert.deepEqual(ast.guards,['x in {1, 2}',"msg == 'a, b'"]);assert.throws(()=>inspectPA("(i1 . C) alt ['a, b] (i3 . C)",{opaqueConditions:true}),/unterminated quoted string/);});
 test('audit handles missing or partial layout geometry defensively without throwing TypeError',()=>{const f=boundaryExample();const warnings=audit(f.model,{width:900,height:330,vertices:{},transitions:{}});assert.ok(warnings.some(w=>w.includes('missing vertex geometry')));assert.ok(warnings.some(w=>w.includes('missing transition geometry')));});
+
+test('external label bounds widen a vertical divider without moving its anchor or input geometry', () => {
+  const {model, layout} = orthogonalExample();
+  const separator = {
+    x1: 450, y1: 110, x2: 450, y2: 410, gapStart: 145, gapEnd: 155,
+    labelX: 450, labelY: 260,
+    labelBounds: {x: 370, y: 240, width: 160, height: 40},
+    labelPadding: 10
+  };
+  layout.regions.monitor.separator = separator;
+  const input = structuredClone(layout);
+  const output = render(model, layout).svg;
+  assert.match(output, /x1="450" y1="110" x2="450" y2="230" stroke-dasharray/);
+  assert.match(output, /x1="450" y1="290" x2="450" y2="410" stroke-dasharray/);
+  assert.match(output, /<text x="450" y="260"[^>]*>Monitoring/);
+  assert.deepEqual(layout, input);
+  separator.labelPadding = -1;
+  assert.throws(() => render(model, layout), /invalid region label padding/);
+});
+
+test('a long composite behavior expands default preview geometry', () => {
+  const {model} = orthogonalExample();
+  const state = model.vertices.find(vertex => vertex.id === 'operating');
+  state.behaviors = ['entry / '+ '長中文行為名稱'.repeat(8)];
+  // 使用無循環的模型檢查尺寸，已有自我轉移由外部 layout 案例覆蓋。
+  model.transitions = [];
+  const layout = previewLayout(model);
+  assert.ok(layout.vertices.operating.width >= state.behaviors[0].length * 13);
+  assert.ok(!render(model, layout).diagnostics.some(item => item.includes('behavior text may exceed')));
+});
+
+test('preview semantic adapter returns model and AST without layout', () => {
+  const data = buildPreviewModel(hierarchicalSource, hierarchicalMetadata);
+  assert.equal(data.ast.kind, 'group');
+  assert.ok(data.model.regions.length >= 2);
+  assert.equal(Object.hasOwn(data, 'layout'), false);
+});
+
+import {previewLayout} from '../src/preview-layout.mjs';
+import {buildPreviewModel} from '../src/hierarchical.mjs';

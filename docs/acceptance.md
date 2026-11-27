@@ -24,3 +24,7 @@ Original specification: `assignment.md` (unchanged). The user explicitly authori
 ## Outstanding blockers
 
 O01–O18 remain open unless separately confirmed. Full `◉`, `©`, `raise`, `seq`, general reference and continuation semantics, complex pseudo connectivity, official interaction definitions / lexer grammar, upstream geometry contract, UML notation version (submachine, invariant and named pseudo), cross-group integration. O16: tool source v0.3.3 is available, but team-specific IDs, remote and approved process must be checked by team. No finalization without human review. Additional preview flags are proposals and should not be confused with teacher's approved syntax/semantics.
+
+## 本機驗收增補
+
+基準為 P02 C-P02-2c2551f25e 的 941a5fd，加上 t23-v031 的本機修正。43 項 Node、20 項 Chrome HTTP 全部通過。瀏覽器實測包括 PA、錯誤輸入、固定的外部 Layout、Model JSON 重新載入及 SVG 下載。綜合案例在 Chrome 檢查標籤範圍、箭頭 marker、跨界邊、分隔線與自我轉移。獨立符號區用來比較輪廓，未連線符號會正常產生拓樸提示。完整截圖、輸入、輸出與版本資訊見上層 DELIVERY.md 與 evidence 目錄。
