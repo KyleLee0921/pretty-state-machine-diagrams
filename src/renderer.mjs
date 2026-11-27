@@ -11,14 +11,15 @@ const line=(x1,y1,x2,y2,extra='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="$
 const path=(d,extra='')=>`<path d="${esc(d)}" ${extra}/>`;
 const kinds=new Set(['simple','composite','submachine','final','initial','choice','junction','shallowH','deepH','fork','join','entryP','exitP','terminate']);
 const textWidth=(s,ascii=7,wide=14)=>Array.from(s??'').reduce((w,c)=>w+(/[\u0000-\u007f]/.test(c)?ascii:wide),0);
-function hashId(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(16);}
+const markerSequenceKey=Symbol.for('pretty-state-machine-diagrams.markerSequence');
+function nextMarkerId(){const sequence=globalThis[markerSequenceKey]??0;globalThis[markerSequenceKey]=sequence+1;return `arrow-${sequence.toString(36)}`;}
 export function formatLabel(l={}){if(!l||typeof l!=='object'||Array.isArray(l))throw Error('Model: invalid transition label');for(const k of ['trigger','guard','effect'])if(Object.hasOwn(l,k)&&typeof l[k]!=='string')throw Error(`Model: invalid ${k}`);if(l.guard&&/^\[.*\]$/.test(l.guard))throw Error('Model: guard must be raw text, without brackets');if(l.effect&&/^\//.test(l.effect))throw Error('Model: effect must be raw text, without slash');return [l.trigger,l.guard?`[${l.guard}]`:'',l.effect?`/ ${l.effect}`:''].filter(Boolean).join(' ');}
 function checkBox(g,what){need(g,['x','y','width','height'],what);if(g.width<=0||g.height<=0)throw Error(`Layout: nonpositive size ${what}`);return g;}
 function index(items,kind){if(!Array.isArray(items))throw Error(`Model: ${kind} must be array`);const map=new Map();for(const item of items){if(!item||typeof item.id!=='string'||!item.id||map.has(item.id))throw Error(`Model: invalid/duplicate ${kind} ID`);map.set(item.id,item);}return map;}
 export function render(model,layout,options={}){
   if(!model||!layout)throw Error('Model and layout required');need(layout,['width','height'],'canvas');if(layout.width<=0||layout.height<=0)throw Error('Layout: invalid canvas');
   if(options?.markerId!==undefined&&(typeof options.markerId!=='string'||!/^[A-Za-z_][A-Za-z0-9_-]*$/.test(options.markerId)))throw Error('Model: invalid markerId');
-  const markerId=options?.markerId??`arrow-${hashId(JSON.stringify({model,layout}))}`;
+  const markerId=options?.markerId??nextMarkerId();
   const vs=index(model.vertices,'vertex'),rs=index(model.regions??[],'region'),ts=index(model.transitions,'transition');
   const all=[...vs.keys(),...rs.keys(),...ts.keys()];if(new Set(all).size!==all.length)throw Error('Model: IDs must be globally unique');
   const layers={background:[],edges:[],symbols:[],labels:[]};const diagnostics=[];
