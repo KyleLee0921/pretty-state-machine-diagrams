@@ -1,0 +1,53 @@
+{
+  "model": {
+    "vertices": [
+      {"id":"outer","kind":"composite","name":"Operating"},
+      {"id":"inner","kind":"composite","name":"Controller","region":"top"},
+      {"id":"entry","kind":"entryP","boundaryOwner":"inner","region":"top"},
+      {"id":"exit","kind":"exitP","boundaryOwner":"inner","region":"top"},
+      {"id":"idle","kind":"simple","name":"Idle","region":"top"},
+      {"id":"blank","kind":"simple","region":"upper"},
+      {"id":"watch","kind":"simple","name":"Watch","region":"lower"},
+      {"id":"ready","kind":"simple","name":"Ready","region":"top"},
+      {"id":"support","kind":"simple","name":"Support","region":"bottom"}
+    ],
+    "regions":[
+      {"id":"top","parent":"outer"},
+      {"id":"bottom","parent":"outer","name":"Support region"},
+      {"id":"upper","parent":"inner"},
+      {"id":"lower","parent":"inner","name":"監控區域"}
+    ],
+    "transitions":[
+      {"id":"start","source":"idle","target":"entry","label":{"trigger":"start","guard":"ready","effect":"log()"}},
+      {"id":"enter","source":"entry","target":"blank"},
+      {"id":"leave","source":"blank","target":"exit"},
+      {"id":"finish","source":"exit","target":"ready","label":{"trigger":"finish"}}
+    ]
+  },
+  "layout": {
+    "width":1020,"height":550,
+    "vertices":{
+      "outer":{"x":50,"y":45,"width":920,"height":460},
+      "inner":{"x":310,"y":125,"width":420,"height":240},
+      "entry":{"x":300,"y":185,"width":20,"height":20},
+      "exit":{"x":720,"y":185,"width":20,"height":20},
+      "idle":{"x":85,"y":172,"width":95,"height":46},
+      "blank":{"x":440,"y":170,"width":130,"height":50},
+      "watch":{"x":440,"y":282,"width":130,"height":50},
+      "ready":{"x":840,"y":172,"width":95,"height":46},
+      "support":{"x":440,"y":430,"width":130,"height":48}
+    },
+    "regions":{
+      "top":{"x":51,"y":79,"width":918,"height":316},
+      "bottom":{"x":51,"y":395,"width":918,"height":109,"separator":{"x1":50,"y1":395,"x2":970,"y2":395,"gapStart":390,"gapEnd":530,"labelX":510,"labelY":395}},
+      "upper":{"x":311,"y":158,"width":418,"height":87},
+      "lower":{"x":311,"y":245,"width":418,"height":119,"separator":{"x1":310,"y1":245,"x2":730,"y2":245,"gapStart":165,"gapEnd":255,"labelX":520,"labelY":245}}
+    },
+    "transitions":{
+      "start":{"path":"M 180 195 L 300 195","labelX":240,"labelY":177},
+      "enter":{"path":"M 320 195 L 440 195"},
+      "leave":{"path":"M 570 195 L 720 195"},
+      "finish":{"path":"M 740 195 L 840 195","labelX":790,"labelY":177}
+    }
+  }
+}

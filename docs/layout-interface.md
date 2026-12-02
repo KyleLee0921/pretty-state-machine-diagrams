@@ -15,3 +15,7 @@
 | options.markerId | 可選。多張圖嵌在同一頁時，可提供每張圖獨有的 marker ID。 |
 
 頂點、區域、邊的 ID 必須全域唯一。Renderer 不改寫輸入 JSON。沒有外部座標時，階層 PA 的 compilePA 才使用 previewLayout；有外部座標時，將 layout 放入階層 PA metadata，或直接提交 Model + Layout JSON。上游可用正式模型輸出取代 buildPreviewModel，再沿用 renderer。文字未提供量測邊界時以字元寬度估算，各平台字型需個別驗證。首區分隔方式與部分 UML 表示仍待核定。
+
+Chrome 畫面會在外部未提供 labelBounds 時量測 SVG 標籤，將量測值用於分隔線留白。Model JSON 仍保存輸入的 Layout，SVG 匯出使用與當前畫面相同的留白。純 Node renderer 仍可使用既有估算。瀏覽器也會對實際文字超出 viewBox 的轉移標籤顯示診斷。
+
+瀏覽器會使用 SVG 路徑的實際起終點檢查狀態外框，容許 2 個 SVG 單位的誤差。支援圓角矩形、圓形、Choice 菱形及 Fork／Join 長條。Terminate 的 X 使用開放線段，先保留由上游提供接點。診斷會指出轉移 ID、端點方向與節點 ID。路徑與 Model JSON 保留原值。
