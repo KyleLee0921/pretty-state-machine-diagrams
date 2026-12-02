@@ -1,0 +1,32 @@
+{
+  "protocol_version": "0.1",
+  "event_id": "E-20261127T070821Z-P02-107f3c60b4",
+  "event_type": "review",
+  "group_id": "G01",
+  "person_id": "P02",
+  "created_at": "2026-11-27T07:08:21.444658Z",
+  "related_events": [
+    "E-20261127T063135Z-P01-66bcef5641"
+  ],
+  "change_id": "C-P01-a157ade70c",
+  "verdict": "accept_with_changes",
+  "summary": "Solid v0.2 prototype baseline: all 16 automated tests pass in isolated worktree (E-20261127T070700Z-P02-a60acbbc57), MUST/OPEN boundaries are respected (no invented PA semantics, unnamed states stay blank, XSS escaping works, cyclic ownership rejected). Accept with changes for collaboration mergeability, unified AST contract, minor parser/renderer defects, README sync, and pending local HTTP browser verification.",
+  "issues": [
+    "[Defect][src/syntax.mjs] expression() guarded-chain check fires 'guarded alt requires confirmed condition grammar' even when the chain operator is 'par' or '>>' instead of 'alt'.",
+    "[Defect][src/renderer.mjs] Region name gap width check (r.name.length*7+12) assumes ASCII width and underestimates CJK/Unicode region names (unlike behavior text width estimation which handles non-ASCII).",
+    "[Defect][src/renderer.mjs] Empty objects ({}) in internalTransitions emit blank compartment rows; behaviors/internalTransitions attached to pseudostates are silently ignored rather than diagnosed.",
+    "[Risk][Architecture] src/pa.mjs and src/syntax.mjs duplicate lexing/parsing with incompatible AST shapes (e.g. kind:'alt' vs kind:'chain', kind:'continuation' vs kind:'literal'). Unify on one canonical AST schema (T02) before implementing Hierarchical SMD Model Builder (T09).",
+    "[Risk][Collaboration/Formatting] Source, test, HTML, and CSS files are written in single-line compressed style, which causes frequent Git merge conflicts across 3 team members and hinders line-level diff review.",
+    "[Risk][src/renderer.mjs] Hardcoded SVG <marker id='arrow'> may collide if multiple diagrams are ever rendered in the same DOM; model validation for boundaryOwner is thrown inside geometryDiagnostics after SVG assembly.",
+    "[Docs][README.md] Provisional JSON contract summary and 'Source and tests' list omit boundaryOwner, internalTransitions, src/syntax.mjs, and src/geometry.mjs.",
+    "[Evidence] Real local HTTP browser rendering and visual verification of all 6 toolbar modes + Export SVG are still pending (not executed in P01's environment)."
+  ],
+  "tests_run": [
+    "groupctl test C-P01-a157ade70c (node --test tests/core.test.mjs on Node v26.13.1): 16/16 pass, 0 fail (event E-20261127T070700Z-P02-a60acbbc57)"
+  ],
+  "inspected_commit": "87285dd4bd8ebace48fb5f276556991f0748a30d",
+  "evidence": [
+    "Inspected full commit 87285dd4bd8ebace48fb5f276556991f0748a30d diff and all source/test/doc files (README.md, index.html, styles.css, src/geometry.mjs, src/syntax.mjs, src/pa.mjs, src/renderer.mjs, src/examples.mjs, src/main.mjs, tests/core.test.mjs) against assignment.md (R01-R18, O01-O18).",
+    "Isolated automated test run published as E-20261127T070700Z-P02-a60acbbc57 (16/16 pass)."
+  ]
+}

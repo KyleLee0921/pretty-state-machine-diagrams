@@ -1,0 +1,35 @@
+{
+  "protocol_version": "0.1",
+  "event_id": "E-20261127T084600Z-P01-2af7315912",
+  "event_type": "test_result",
+  "group_id": "G01",
+  "person_id": "P01",
+  "created_at": "2026-11-27T08:46:00.703118Z",
+  "related_events": [],
+  "scope": "C-P01-5756e1ea2f",
+  "commit": "d48290b317542614d229ce05196dd47d133de44a",
+  "commands": [
+    "[\"node\", \"--test\", \"tests/core.test.mjs\"]"
+  ],
+  "automated_result": "pass",
+  "passed": null,
+  "failed": null,
+  "skipped": null,
+  "human_checks_required": [],
+  "summary": "Automated validation: pass",
+  "command_results": [
+    {
+      "argv": [
+        "node",
+        "--test",
+        "tests/core.test.mjs"
+      ],
+      "exit_code": 0,
+      "stdout": "✔ prefix and alternatives preserve shared source without inserted choice (3.3851ms)\n✔ explicit C continuation and labels required (0.414ms)\n✔ unsupported grammar and malformed input are diagnosed (0.8139ms)\n✔ label combinations and invalid preformatted guard (0.1874ms)\n✔ orthogonal fixture: nesting, region gap, unnamed node and deterministic SVG (1.5827ms)\n✔ all explicit UML symbol kinds (0.4196ms)\n✔ unknown kind, missing geometry, invalid endpoint, cyclic ownership reject (0.7979ms)\n✔ escape user strings rather than injecting markup (0.4019ms)\n✔ syntax-only AST retains hierarchy, name lexeme, par and span (0.69ms)\n✔ syntax distinguishes all terminal tokens without assigning semantics (0.3828ms)\n✔ syntax supports strict, seq, >>, pseudo branches and behavior structures (0.2688ms)\n✔ syntax rejects mixed chains, malformed pseudo and unconfirmed condition grammar (0.239ms)\n✔ boundary example supports explicit boundary ownership and internal transition text only (0.4377ms)\n✔ fork and join fixture preserves explicit orthogonal regions and edges (0.4594ms)\n✔ geometry flags out-of-region vertices, overlap, and detached boundary points (0.8747ms)\n✔ geometry warns of outside canvas and text sizing (0.2818ms)\n✔ extended PA produces an actual hierarchical SMD with two named regions, no flattened product (2.8224ms)\n✔ extended PA refuses implicit profile and undeclared semantics (0.2713ms)\n✔ sequence connects C to next entry, not directly to final (0.2634ms)\n✔ non-completing sequence prefix is rejected rather than drawing disconnected continuation (0.0929ms)\n✔ 0 preview is an unnamed dead end and never implicitly final (0.1601ms)\n✔ explicit pseudostates render without synthesized symbols (0.2569ms)\n✔ initial trigger and topology-dependent pseudo are rejected in PA mode (0.1746ms)\n✔ opaque guarded alt keeps raw conditions and requires opt-in binding (0.4319ms)\n✔ defer/invariant attributes keep explicit display text on state, not edges (0.2165ms)\n✔ reference requires explicit submachine classification (0.2013ms)\n✔ entry-state name must not overwrite root continuation (0.1072ms)\n✔ multiple explicit hierarchy levels survive rendering (0.441ms)\n✔ external layout is accepted without rearrangement and rendered round-trip (0.7722ms)\n✔ audit reports invalid initial trigger and disconnected pseudostates (0.3207ms)\n✔ render has opaque white SVG background and rejects array labels (0.2645ms)\n✔ strict single-prefix is opt-in; seq remains syntax-only (0.1984ms)\n✔ named first region separator is separated from composite solid header (0.3098ms)\n✔ malformed SVG path is rejected; supported curves and arcs retain syntax (0.3632ms)\n✔ Unicode region name width warns when a CJK label exceeds its separator gap (0.7859ms)\n✔ empty internal transitions and non-state behaviors are diagnosed without blank rows (0.2692ms)\n✔ renderer marker IDs are stable, distinct between diagrams, and optionally supplied (0.7616ms)\n✔ parallel branch name combined with attributes is rejected without guessing their binding (0.1462ms)\n✔ opaque condition lists preserve nested braces and commas inside quoted strings (0.1546ms)\n✔ audit reports partial geometry instead of throwing (0.139ms)\n✔ renderer accepts valid lowercase relative moveto paths and rejects invalid starts (0.3296ms)\nℹ tests 41\nℹ suites 0\nℹ pass 41\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 124.5902\n",
+      "stderr": "",
+      "counts": null,
+      "evidence_state": "pass"
+    }
+  ],
+  "validation_issues": []
+}

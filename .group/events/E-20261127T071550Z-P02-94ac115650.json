@@ -1,0 +1,40 @@
+{
+  "protocol_version": "0.1",
+  "event_id": "E-20261127T071550Z-P02-94ac115650",
+  "event_type": "integration_result",
+  "group_id": "G01",
+  "person_id": "P02",
+  "created_at": "2026-11-27T07:15:50.479255Z",
+  "related_events": [
+    "E-20261127T070250Z-P01-1d910cda2b"
+  ],
+  "change_id": "C-P01-48b60daeb2",
+  "target_branch": "people/P02/work",
+  "result": "success",
+  "merge_commit": "24caef0a2d9169bd9032003b16b069f9be9f28c8",
+  "conflicts": [],
+  "conflict_resolution_summary": "No Git merge conflicts occurred; merged working tree verified conflict-marker free.",
+  "verification": {
+    "build": "not_applicable",
+    "tests": "pass",
+    "semantic_review": "pass"
+  },
+  "summary": "Clean integration of C-P01-48b60daeb2 (v0.3 extended hierarchical PA preview and UML rendering) into people/P02/work. Verified commit ancestry, zero conflict markers, and 34/34 passing tests on merged HEAD. Opt-in PA preview profile preserves backwards compatibility with v0.1/v0.2 model/layout contracts and introduces no semantic regressions; follow-up edge cases, formatting, and local HTTP browser verification remain tracked from review E-20261127T071515Z-P02-83c951a7c2.",
+  "validation": {
+    "automated_result": "pass",
+    "results": [
+      {
+        "argv": [
+          "node",
+          "--test",
+          "tests/core.test.mjs"
+        ],
+        "exit_code": 0,
+        "stdout": "✔ prefix and alternatives preserve shared source without inserted choice (3.9934ms)\n✔ explicit C continuation and labels required (0.4464ms)\n✔ unsupported grammar and malformed input are diagnosed (0.8735ms)\n✔ label combinations and invalid preformatted guard (0.2117ms)\n✔ orthogonal fixture: nesting, region gap, unnamed node and deterministic SVG (1.1995ms)\n✔ all explicit UML symbol kinds (0.3981ms)\n✔ unknown kind, missing geometry, invalid endpoint, cyclic ownership reject (0.4415ms)\n✔ escape user strings rather than injecting markup (0.8129ms)\n✔ syntax-only AST retains hierarchy, name lexeme, par and span (0.7725ms)\n✔ syntax distinguishes all terminal tokens without assigning semantics (0.4698ms)\n✔ syntax supports strict, seq, >>, pseudo branches and behavior structures (0.2722ms)\n✔ syntax rejects mixed chains, malformed pseudo and unconfirmed condition grammar (0.2525ms)\n✔ boundary example supports explicit boundary ownership and internal transition text only (0.5586ms)\n✔ fork and join fixture preserves explicit orthogonal regions and edges (0.7387ms)\n✔ geometry flags out-of-region vertices, overlap, and detached boundary points (0.9849ms)\n✔ geometry warns of outside canvas and text sizing (0.3708ms)\n✔ extended PA produces an actual hierarchical SMD with two named regions, no flattened product (3.1059ms)\n✔ extended PA refuses implicit profile and undeclared semantics (0.2331ms)\n✔ sequence connects C to next entry, not directly to final (0.2573ms)\n✔ non-completing sequence prefix is rejected rather than drawing disconnected continuation (0.0806ms)\n✔ 0 preview is an unnamed dead end and never implicitly final (0.1434ms)\n✔ explicit pseudostates render without synthesized symbols (0.2416ms)\n✔ initial trigger and topology-dependent pseudo are rejected in PA mode (0.1604ms)\n✔ opaque guarded alt keeps raw conditions and requires opt-in binding (0.3658ms)\n✔ defer/invariant attributes keep explicit display text on state, not edges (0.2086ms)\n✔ reference requires explicit submachine classification (0.1809ms)\n✔ entry-state name must not overwrite root continuation (0.0747ms)\n✔ multiple explicit hierarchy levels survive rendering (0.3159ms)\n✔ external layout is accepted without rearrangement and rendered round-trip (0.6764ms)\n✔ audit reports invalid initial trigger and disconnected pseudostates (0.3148ms)\n✔ render has opaque white SVG background and rejects array labels (0.2102ms)\n✔ strict single-prefix is opt-in; seq remains syntax-only (0.167ms)\n✔ named first region separator is separated from composite solid header (0.2875ms)\n✔ malformed SVG path is rejected; supported curves and arcs retain syntax (0.5379ms)\nℹ tests 34\nℹ suites 0\nℹ pass 34\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 189.3948\n",
+        "stderr": "",
+        "counts": null,
+        "evidence_state": "pass"
+      }
+    ]
+  }
+}

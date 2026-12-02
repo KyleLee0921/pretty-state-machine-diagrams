@@ -1,0 +1,57 @@
+{
+  "protocol_version": "0.1",
+  "event_id": "E-20261127T063135Z-P01-66bcef5641",
+  "event_type": "change_published",
+  "group_id": "G01",
+  "person_id": "P01",
+  "created_at": "2026-11-27T06:31:35.512376Z",
+  "related_events": [],
+  "change_id": "C-P01-a157ade70c",
+  "branch": "people/P01/work",
+  "commit": "87285dd4bd8ebace48fb5f276556991f0748a30d",
+  "summary": "Extend SMD rendering and PA syntax inspection v0.2",
+  "base_commit": "63a24d14a5a571c284786a49410a19c21a330b43",
+  "files_changed": [
+    ".agents/skills/group-collaboration/SKILL.md",
+    ".agents/skills/group-collaboration/references/commands.md",
+    "AGENTS.md",
+    "AGENT_COLLABORATION.md",
+    "README.md",
+    "index.html",
+    "src/examples.mjs",
+    "src/geometry.mjs",
+    "src/main.mjs",
+    "src/pa.mjs",
+    "src/renderer.mjs",
+    "src/syntax.mjs",
+    "styles.css",
+    "tests/core.test.mjs"
+  ],
+  "interface_changes": [
+    "Optional boundaryOwner and internalTransitions fields"
+  ],
+  "tests_run": [
+    "[\"node\", \"--test\", \"tests/core.test.mjs\"]"
+  ],
+  "known_issues": [
+    "Full PA semantics and upstream layout contract remain open"
+  ],
+  "proposed_for_integration": false,
+  "validation": {
+    "automated_result": "pass",
+    "results": [
+      {
+        "argv": [
+          "node",
+          "--test",
+          "tests/core.test.mjs"
+        ],
+        "exit_code": 0,
+        "stdout": "✔ prefix and alternatives preserve shared source without inserted choice (3.4382ms)\n✔ explicit C continuation and labels required (0.6029ms)\n✔ unsupported grammar and malformed input are diagnosed (0.9644ms)\n✔ label combinations and invalid preformatted guard (0.3626ms)\n✔ orthogonal fixture: nesting, region gap, unnamed node and deterministic SVG (2.0685ms)\n✔ all explicit UML symbol kinds (0.5186ms)\n✔ unknown kind, missing geometry, invalid endpoint, cyclic ownership reject (0.5721ms)\n✔ escape user strings rather than injecting markup (0.3049ms)\n✔ syntax-only AST retains hierarchy, name lexeme, par and span (0.7645ms)\n✔ syntax distinguishes all terminal tokens without assigning semantics (0.7307ms)\n✔ syntax supports strict, seq, >>, pseudo branches and behavior structures (0.4079ms)\n✔ syntax rejects mixed chains, malformed pseudo and unconfirmed condition grammar (0.4061ms)\n✔ boundary example supports explicit boundary ownership and internal transition text only (0.5588ms)\n✔ fork and join fixture preserves explicit orthogonal regions and edges (0.5182ms)\n✔ geometry flags out-of-region vertices, overlap, and detached boundary points (0.7423ms)\n✔ geometry warns of outside canvas and text sizing (0.3335ms)\nℹ tests 16\nℹ suites 0\nℹ pass 16\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 126.1171\n",
+        "stderr": "",
+        "counts": null,
+        "evidence_state": "pass"
+      }
+    ]
+  }
+}

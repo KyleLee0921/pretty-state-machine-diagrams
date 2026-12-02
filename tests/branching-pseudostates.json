@@ -1,0 +1,35 @@
+{
+  "model": {
+    "vertices": [
+      {"id":"start","kind":"simple","name":"Start"},
+      {"id":"choice","kind":"choice"},
+      {"id":"junction","kind":"junction"},
+      {"id":"accepted","kind":"simple","name":"Accepted"},
+      {"id":"fallback","kind":"simple","name":"Fallback"}
+    ],
+    "regions": [],
+    "transitions": [
+      {"id":"evaluate","source":"start","target":"choice"},
+      {"id":"approve","source":"choice","target":"accepted","label":{"guard":"ready"}},
+      {"id":"retry","source":"choice","target":"junction","label":{"guard":"else"}},
+      {"id":"forward","source":"junction","target":"fallback","label":{"effect":"log()"}}
+    ]
+  },
+  "layout": {
+    "width":600,"height":300,
+    "vertices":{
+      "start":{"x":30,"y":95,"width":100,"height":50},
+      "choice":{"x":225,"y":100,"width":40,"height":40},
+      "junction":{"x":239,"y":224,"width":12,"height":12},
+      "accepted":{"x":440,"y":95,"width":125,"height":50},
+      "fallback":{"x":440,"y":205,"width":125,"height":50}
+    },
+    "regions":{},
+    "transitions":{
+      "evaluate":{"path":"M 130 120 L 225 120"},
+      "approve":{"path":"M 265 120 L 440 120","labelX":350,"labelY":103},
+      "retry":{"path":"M 245 140 L 245 224","labelX":277,"labelY":185},
+      "forward":{"path":"M 251 230 C 315 230 370 230 440 230","labelX":350,"labelY":212}
+    }
+  }
+}
