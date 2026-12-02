@@ -1,0 +1,18 @@
+{
+  "protocol_version": "0.1",
+  "event_id": "E-20261202T134455Z-P01-d0a558b22e",
+  "event_type": "finding",
+  "group_id": "G01",
+  "person_id": "P01",
+  "created_at": "2026-12-02T13:44:55.449247Z",
+  "related_events": [
+    "E-20261127T070821Z-P02-107f3c60b4"
+  ],
+  "summary": "Resolution recorded: Follow-up review against the current canonical main: the parser/operator and renderer defects were addressed by subsequent reviewed work (including C-P02-2c2551f25e, C-P01-5756e1ea2f, and C-P01-806b982126); later regression coverage verifies quoted opaque conditions, Unicode region labels, empty internal-transition rows, non-state diagnostics, and unique per-render marker IDs. The previously pending browser check is now completed on canonical code: Chrome cases 01–23 and exports/round-trip passed. The historical formatting and dual-parser architecture risks are not represented as fixed; they remain documented engineering limitations, while the defects and validation concerns that blocked that review are resolved.",
+  "evidence": [
+    "Canonical main commit 050fd9fccca4ffd3a2537414673dff0e0d6e83ac; current core suite 44/44 pass (test event E-20261202T134211Z-P01-6c367d0a0f); node tests/browser.mjs passed cases 01–23 and export/round-trip checks; follow-up review E-20261202T134045Z-P01-ecc834935b accepted marker ID change at exact commit d32387906f9e08063460f45c48d2329589ef82ba."
+  ],
+  "resolves_events": [
+    "E-20261127T070821Z-P02-107f3c60b4"
+  ]
+}
