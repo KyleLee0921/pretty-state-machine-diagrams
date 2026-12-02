@@ -69,7 +69,10 @@ try{
  for(const [key,button,expected] of cases){
    const result=await run((key,button,nested,comprehensive,branching)=>{
      const $=id=>document.getElementById(id);
-     $(button).click();
+     const examples=$('examples');
+     examples.value=button;
+     examples.dispatchEvent(new Event('change'));
+     if(examples.value!=='')throw Error('Example picker must allow reloading the same example');
      const source=$('source'), meta=$('metadata');
      if(key==='08') source.value='i1 . C par i2 . C alt i3 . C';
      if(key==='09') meta.value='{}';
@@ -201,7 +204,7 @@ try{
    }
    console.log(key,record.pass?'PASS':'FAIL',record.diagnostic.split('\n')[0]);
  }
- await run(()=>{document.querySelector('#hierarchical-example').click();document.querySelector('#download').click();document.querySelector('#export-model').click()});
+ await run(()=>{const examples=document.querySelector('#examples');examples.value='hierarchical-example';examples.dispatchEvent(new Event('change'));document.querySelector('#download').click();document.querySelector('#export-model').click()});
  const [exportedSvg,exportedModel]=await until(async()=>{
    const items=await readdir(downloads);
    if(items.includes('state-machine.svg')&&items.includes('state-machine-model.json'))return Promise.all(['state-machine.svg','state-machine-model.json'].map(n=>readFile(join(downloads,n),'utf8')));

@@ -47,6 +47,26 @@ function generate(){svg='';modelData=null;diagram.replaceChildren();$('download'
  }catch(e){diagnostic.className='error';diagnostic.textContent=e.message;}}
 function loadPA(extended=false){mode.value=extended?'extended':'pa';source.value=extended?hierarchicalSource:paExample;metadata.value=JSON.stringify(extended?hierarchicalMetadata:metadataExample,null,2);switchMode();generate();}
 function loadFixture(f){mode.value='json';source.value=JSON.stringify(f(),null,2);switchMode();generate();}
-$('hierarchical-example').onclick=()=>loadPA(true);$('pa-example').onclick=()=>loadPA();$('orthogonal-example').onclick=()=>loadFixture(orthogonalExample);$('symbols-example').onclick=()=>loadFixture(symbolsExample);$('boundary-example').onclick=()=>loadFixture(boundaryExample);$('parallel-example').onclick=()=>loadFixture(parallelExample);$('syntax-example').onclick=()=>{mode.value='syntax';source.value='(["Operating"]: (i1 . C) par (pseudo(initial: i2 . C)))';switchMode();generate();};mode.onchange=switchMode;$('render').onclick=generate;$('audit').onchange=generate;
+const exampleLoaders = {
+  'hierarchical-example': () => loadPA(true),
+  'pa-example': () => loadPA(),
+  'orthogonal-example': () => loadFixture(orthogonalExample),
+  'symbols-example': () => loadFixture(symbolsExample),
+  'boundary-example': () => loadFixture(boundaryExample),
+  'parallel-example': () => loadFixture(parallelExample),
+  'syntax-example': () => {
+    mode.value = 'syntax';
+    source.value = '(["Operating"]: (i1 . C) par (pseudo(initial: i2 . C)))';
+    switchMode();
+    generate();
+  }
+};
+$('examples').onchange = ({currentTarget}) => {
+  const load = exampleLoaders[currentTarget.value];
+  // 回到提示選項，讓使用者也能再次載入同一範例。
+  currentTarget.value = '';
+  load?.();
+};
+mode.onchange=switchMode;$('render').onclick=generate;$('audit').onchange=generate;
 function download(content,type,name){const url=URL.createObjectURL(new Blob([content],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 $('download').onclick=()=>{if(svg)download(svg,'image/svg+xml','state-machine.svg');};$('export-model').onclick=()=>{if(modelData)download(JSON.stringify(modelData,null,2),'application/json','state-machine-model.json');};loadPA(true);
