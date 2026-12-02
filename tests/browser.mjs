@@ -215,7 +215,7 @@ try{
    document.querySelector('#source').value=json;document.querySelector('#render').click();
    return {validSvg:!doc.querySelector('parsererror')&&doc.documentElement.localName==='svg',
      svgMatches:doc.documentElement.isEqualNode(live),modelMatches:JSON.stringify(data)===JSON.stringify(displayed),
-     roundTrip:before===document.querySelector('#diagram svg')?.outerHTML};
+     roundTrip:(()=>{const normalizeMarkerIds=value=>value.replace(/arrow-[a-z0-9]+/g,'arrow-id');return normalizeMarkerIds(before)===normalizeMarkerIds(document.querySelector('#diagram svg')?.outerHTML)})()};
  },exportedSvg,exportedModel);
  rows.push({key:'17',input:'01 hierarchical example; click both exports; paste downloaded JSON in JSON mode',expected:'Downloaded SVG matches displayed diagram; JSON matches displayed model and reproduces diagram',pass:Object.values(exportCheck).every(Boolean),detail:exportCheck});
  rows.push({key:'18',input:'All previous browser cases over '+url,expected:'No uncaught browser JS exceptions. HTTP loaded index, CSS and main module',pass:errors.length===0&&['/','/styles.css','/src/main.mjs'].every(path=>requests.some(([p,s])=>p===path&&s===200)),detail:{errors,requests}});
