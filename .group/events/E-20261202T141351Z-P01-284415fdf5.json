@@ -1,0 +1,27 @@
+{
+  "protocol_version": "0.1",
+  "event_id": "E-20261202T141351Z-P01-284415fdf5",
+  "event_type": "final_candidate",
+  "group_id": "G01",
+  "person_id": "P01",
+  "created_at": "2026-12-02T14:13:51.004471Z",
+  "related_events": [
+    "E-20261202T141337Z-P01-69b45ea348"
+  ],
+  "canonical_commit": "c9e3fe6083765bf2325a06a5903c53e02779c1ba",
+  "candidate_report_path": ".group/final/candidate.md",
+  "test_evidence": [
+    "E-20261202T141337Z-P01-69b45ea348"
+  ],
+  "known_issues": [
+    "PA operational semantics O01–O15 and some UML notation remain unapproved by the professor; only explicit opt-in provisional preview rules are implemented.",
+    "Automatic layout and full path/collision validation are incomplete; complex diagrams need supplied layout and visual review.",
+    "Manual evidence is the user's self-report ‘均通過’; no browser/OS version or screenshots were supplied. No professor approval is claimed."
+  ],
+  "report_sha256": "39ad9bf2e5952c490e14567b8c13bd21afc452b6c2ad736f6d99bf0f62ba4060",
+  "dispositions": {},
+  "human_evidence": [
+    "Human self-report, verbatim: ‘均通過’ (response to the ten-step manual visual acceptance checklist in this conversation). This records the user's reported result only; browser/OS version, timestamp, and screenshots were not provided and are not asserted."
+  ],
+  "evidence_mode": "real"
+}

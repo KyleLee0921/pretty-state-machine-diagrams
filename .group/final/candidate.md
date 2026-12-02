@@ -763,10 +763,10 @@ Teacher requirements -> shared spec/contracts -> task assignment
 
 
 ## Result
-已將已審查並驗證的團隊工作整合至 canonical main：階層 PA 預覽、SMD Model/Layout SVG renderer、範例選擇與匯出、量測標籤/端點瀏覽器診斷；source tree commit 050fd9fccca4ffd3a2537414673dff0e0d6e83ac，FINAL 候選建立時 canonical HEAD 為 44e50dcf12afc7f1e7b92bb6a81826730b8b9381。
+Feature-freeze source at c9e3fe6083765bf2325a06a5903c53e02779c1ba. On this exact source commit, node --test tests/core.test.mjs passed 44/44 and node tests/browser.mjs passed Chrome cases 01–23 including export and round-trip. The initiating human reported all ten requested manual visual acceptance steps passed.
 
 ## Canonical Commit
-44e50dcf12afc7f1e7b92bb6a81826730b8b9381
+c9e3fe6083765bf2325a06a5903c53e02779c1ba
 
 ## Important Changes
 - C-P01-4f93db2971: Implement initial UML SVG renderer and limited PA preview (P01)
@@ -781,7 +781,7 @@ Teacher requirements -> shared spec/contracts -> task assignment
 - C-B122045017-71015d3c83: Consolidate all seven examples into a dropdown selector (B122045017)
 
 ## Validation
-Automated checks passed. Evidence: E-20261202T134720Z-P01-81472d387c.
+Automated checks passed. Evidence: E-20261202T141337Z-P01-69b45ea348.
 - ["node", "--test", "tests/core.test.mjs"]
 - Review E-20261127T070821Z-P02-107f3c60b4: accept_with_changes — Solid v0.2 prototype baseline: all 16 automated tests pass in isolated worktree (E-20261127T070700Z-P02-a60acbbc57), MUST/OPEN boundaries are respected (no invented PA semantics, unnamed states stay blank, XSS escaping works, cyclic ownership rejected). Accept with changes for collaboration mergeability, unified AST contract, minor parser/renderer defects, README sync, and pending local HTTP browser verification.
 - Review E-20261127T071515Z-P02-83c951a7c2: accept_with_changes — Strong v0.3 prototype advancement: all 34 automated tests pass in isolated worktree (E-20261127T071413Z-P02-20aa56b42c). Resolves several v0.2 review items (updated README/docs/acceptance.md, fixed guarded-alt operator check, added opaque white SVG background rect, array label check, strict SVG path validation, and opt-in hierarchical PA-to-SMD compiler preserving MUST/OPEN boundaries). Accept with changes for remaining minor defects, edge cases, compressed single-line formatting, and pending local HTTP browser visual check.
@@ -792,11 +792,12 @@ Automated checks passed. Evidence: E-20261202T134720Z-P01-81472d387c.
 - Review E-20261202T131209Z-P01-628291acf4: accept — Inspected the exact transition geometry, renderer/UI wiring, browser harness and fixtures. No defect found. Ran node tests/browser.mjs in an isolated worktree at the inspected commit: browser cases 01–23 passed, export/round-trip checks passed, and no uncaught browser exceptions or HTTP asset failures were reported. The worktree and generated evidence directory were removed after the run. Core tests were not run in this review; formal PA semantics remain open.
 - Review E-20261202T133057Z-P01-67fb6e40ba: accept — The UI replaces seven example buttons with one labelled select, dispatches through an explicit loader map, and resets the picker so the same example can be loaded again. The browser test now selects examples through the UI. Exact-commit core tests passed 43/43 and Chrome browser cases 01–23 plus export/round-trip and HTTP/exception checks passed. No defect found.
 - Review E-20261202T134045Z-P01-ecc834935b: accept — Reviewed exact marker-ID change and surrounding renderer: generated marker IDs are unique across renders, while caller-supplied IDs preserve deterministic SVG output. Exact proposal commit passes 44/44 core tests.
+- Human evidence: Human self-report, verbatim: ‘均通過’ (response to the ten-step manual visual acceptance checklist in this conversation). This records the user's reported result only; browser/OS version, timestamp, and screenshots were not provided and are not asserted.
 
 ## Known Limitations
-PA 操作語意 O01–O15 及部分 UML 表示仍未獲教授核定；系統只支援明確 opt-in 的暫定預覽，不宣稱完整 PA/UML 符合。
-幾何自動布局與路徑/碰撞檢查不完整；複雜圖需提供外部 layout，並由人檢查視覺品質。
-本次核心測試 44/44、Chrome 瀏覽器驗收 23/23 通過；尚未取得教授或團隊對最終語意及交付的正式驗收。歷史 compressed formatting 與 legacy parser 架構風險仍存在。瀏覽器自動驗收後，尚無本次工作之人工視覺檢查證據。
+PA operational semantics O01–O15 and some UML notation remain unapproved by the professor; only explicit opt-in provisional preview rules are implemented.
+Automatic layout and full path/collision validation are incomplete; complex diagrams need supplied layout and visual review.
+Manual evidence is the user's self-report ‘均通過’; no browser/OS version or screenshots were supplied. No professor approval is claimed.
 
 ## Unincorporated Changes
 
