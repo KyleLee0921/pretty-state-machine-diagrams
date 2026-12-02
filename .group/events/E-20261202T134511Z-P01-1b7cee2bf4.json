@@ -1,0 +1,18 @@
+{
+  "protocol_version": "0.1",
+  "event_id": "E-20261202T134511Z-P01-1b7cee2bf4",
+  "event_type": "finding",
+  "group_id": "G01",
+  "person_id": "P01",
+  "created_at": "2026-12-02T13:45:11.664145Z",
+  "related_events": [
+    "E-20261127T071515Z-P02-83c951a7c2"
+  ],
+  "summary": "Resolution recorded: Follow-up review against the current canonical main: the listed parser, rendering, hierarchical-binding, and audit defects were corrected in subsequent changes, with regression cases in the current core suite (including CJK region labels, empty internal transitions, non-state diagnostics, quoted condition lists, missing geometry audit handling, and named parallel branches with attributes). The pending browser verification is now complete on canonical code. The historical compressed formatting and legacy parser architecture risks remain and are recorded as limitations; this resolution closes the review's actionable defects/evidence items and does not claim those risks were refactored away.",
+  "evidence": [
+    "Canonical main commit 050fd9fccca4ffd3a2537414673dff0e0d6e83ac; current core suite 44/44 pass (E-20261202T134211Z-P01-6c367d0a0f); node tests/browser.mjs passed Chrome cases 01–23 plus export/round-trip; later integration results E-20261202T132553Z-P01-7ac1fa7539 and E-20261202T133337Z-P01-51173a0a73 record verified combined renderer/UI integrations."
+  ],
+  "resolves_events": [
+    "E-20261127T071515Z-P02-83c951a7c2"
+  ]
+}
