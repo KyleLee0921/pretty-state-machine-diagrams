@@ -1,0 +1,22 @@
+{
+  "protocol_version": "0.1",
+  "event_id": "E-20261202T133057Z-P01-67fb6e40ba",
+  "event_type": "review",
+  "group_id": "G01",
+  "person_id": "P01",
+  "created_at": "2026-12-02T13:30:57.072920Z",
+  "related_events": [
+    "E-20261127T085408Z-B122045017-86f881962f"
+  ],
+  "change_id": "C-B122045017-71015d3c83",
+  "verdict": "accept",
+  "summary": "The UI replaces seven example buttons with one labelled select, dispatches through an explicit loader map, and resets the picker so the same example can be loaded again. The browser test now selects examples through the UI. Exact-commit core tests passed 43/43 and Chrome browser cases 01–23 plus export/round-trip and HTTP/exception checks passed. No defect found.",
+  "issues": [],
+  "tests_run": [
+    "groupctl test C-B122045017-71015d3c83: node --test tests/core.test.mjs, 43 passed, 0 failed. node tests/browser.mjs at 7530e3a96c71bc77ffc364f1f5ce0f98b24f8824: cases 01–23 plus export/round-trip and HTTP/exception checks passed, exit 0."
+  ],
+  "inspected_commit": "7530e3a96c71bc77ffc364f1f5ce0f98b24f8824",
+  "evidence": [
+    "Inspected exact index.html, src/main.mjs, and tests/browser.mjs diffs and the explicit example loader map. Browser test ran in a disposable worktree, which was removed afterward."
+  ]
+}
