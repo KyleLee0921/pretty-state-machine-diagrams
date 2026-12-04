@@ -1,0 +1,51 @@
+{
+  "protocol_version": "0.1",
+  "event_id": "E-20261204T065141Z-P02-47b95c5467",
+  "event_type": "change_published",
+  "group_id": "G01",
+  "person_id": "P02",
+  "created_at": "2026-12-04T06:51:41.036257Z",
+  "related_events": [],
+  "change_id": "C-P02-12aa95458c",
+  "branch": "people/P02/work",
+  "commit": "297526c3c677b2d75f11d7c667d9b18aceb6c0e9",
+  "summary": "Integrate Group F 0.1.0-draft adapter, PNG export, and diagram search (alongside Schema 1.0 adapter and zoom/file-open UI)",
+  "base_commit": "4a4e5ad09670e1d1d577273c15ac5e9fec49cb35",
+  "files_changed": [
+    "README.md",
+    "index.html",
+    "src/groupf-adapter.mjs",
+    "src/main.mjs",
+    "src/schema1-adapter.mjs",
+    "styles.css",
+    "tests/core.test.mjs"
+  ],
+  "interface_changes": [
+    "JSON mode auto-adapts Group F 0.1.0-draft paired/standalone SMD payloads via src/groupf-adapter.mjs and Schema 1.0 payloads via src/schema1-adapter.mjs; existing Model+Layout JSON preserved"
+  ],
+  "tests_run": [
+    "[\"node\", \"--test\", \"tests/core.test.mjs\"]"
+  ],
+  "known_issues": [
+    "Formal PA semantics (O01-O15) and upstream layout contract remain open",
+    "Group F Visual Editor (drag/edit) and advanced layout optimization excluded per assignment OUT scope"
+  ],
+  "proposed_for_integration": true,
+  "validation": {
+    "automated_result": "pass",
+    "results": [
+      {
+        "argv": [
+          "node",
+          "--test",
+          "tests/core.test.mjs"
+        ],
+        "exit_code": 0,
+        "stdout": "✔ prefix and alternatives preserve shared source without inserted choice (5.7143ms)\n✔ explicit C continuation and labels required (0.5229ms)\n✔ unsupported grammar and malformed input are diagnosed (0.8684ms)\n✔ label combinations and invalid preformatted guard (0.2155ms)\n✔ orthogonal fixture: nesting, region gap, unnamed node and deterministic SVG with explicit markerId (1.4462ms)\n✔ all explicit UML symbol kinds (0.61ms)\n✔ unknown kind, missing geometry, invalid endpoint, cyclic ownership reject (0.4821ms)\n✔ escape user strings rather than injecting markup (0.6612ms)\n✔ syntax-only AST retains hierarchy, name lexeme, par and span (0.8696ms)\n✔ syntax distinguishes all terminal tokens without assigning semantics (0.465ms)\n✔ syntax supports strict, seq, >>, pseudo branches and behavior structures (0.2501ms)\n✔ syntax rejects mixed chains, malformed pseudo and unconfirmed condition grammar (0.2424ms)\n✔ boundary example supports explicit boundary ownership and internal transition text only (0.488ms)\n✔ fork and join fixture preserves explicit orthogonal regions and edges (0.4069ms)\n✔ geometry flags out-of-region vertices, overlap, and detached boundary points (1.5304ms)\n✔ geometry warns of outside canvas and text sizing (0.2532ms)\n✔ extended PA produces an actual hierarchical SMD with two named regions, no flattened product (11.1366ms)\n✔ extended PA refuses implicit profile and undeclared semantics (2.1376ms)\n✔ sequence connects C to next entry, not directly to final (1.2553ms)\n✔ non-completing sequence prefix is rejected rather than drawing disconnected continuation (0.2767ms)\n✔ 0 preview is an unnamed dead end and never implicitly final (0.3962ms)\n✔ explicit pseudostates render without synthesized symbols (0.9703ms)\n✔ initial trigger and topology-dependent pseudo are rejected in PA mode (1.9206ms)\n✔ opaque guarded alt keeps raw conditions and requires opt-in binding (2.35ms)\n✔ defer/invariant attributes keep explicit display text on state, not edges (0.9886ms)\n✔ reference requires explicit submachine classification (0.3436ms)\n✔ entry-state name must not overwrite root continuation (0.1186ms)\n✔ multiple explicit hierarchy levels survive rendering (0.4936ms)\n✔ external layout is accepted without rearrangement and rendered round-trip (1.1752ms)\n✔ audit reports invalid initial trigger and disconnected pseudostates (0.5183ms)\n✔ render has opaque white SVG background and rejects array labels (0.2633ms)\n✔ strict single-prefix is opt-in; seq remains syntax-only (0.1969ms)\n✔ named first region separator is separated from composite solid header (0.83ms)\n✔ malformed SVG path is rejected; supported curves and arcs retain syntax (0.3743ms)\n✔ Unicode region name width warns when a CJK label exceeds its separator gap (0.5073ms)\n✔ empty internal transitions and non-state behaviors are diagnosed without blank rows (0.577ms)\n✔ renderer generates unique marker IDs per render, including identical diagrams (1.0126ms)\n✔ parallel branch name combined with attributes is rejected without guessing their binding (0.1504ms)\n✔ opaque condition lists preserve nested braces and commas inside quoted strings (0.2694ms)\n✔ audit reports partial geometry instead of throwing (0.1276ms)\n✔ renderer accepts valid lowercase relative moveto paths and rejects invalid starts (0.3782ms)\n✔ external label bounds widen a vertical divider without moving its anchor or input geometry (0.7333ms)\n✔ a long composite behavior expands default preview geometry (0.377ms)\n✔ preview semantic adapter returns model and AST without layout (0.177ms)\n✔ schema1 adapter converts nested orthogonal Schema 1.0 JSON, disambiguates IDs, and renders cleanly (1.3781ms)\n✔ schema1 adapter preserves unnamed elements, behaviors, deepHistory, and draws junction as circle not diamond (1.135ms)\n✔ schema1 adapter fixes vertical region overlap with header/behaviors and honors vertical fork/join orientation (0.8071ms)\n✔ schema1 adapter rejects invalid schemaVersion and missing geometry (0.4154ms)\n✔ groupf adapter converts paired 0.1.0-draft model and layout with separatorSegments and Unicode names (2.431ms)\n✔ groupf adapter accepts standalone SMD model without layout via previewLayout (0.6008ms)\n✔ groupf adapter maps all pseudostates, boundary entry/exit points, and rejects mismatched modelId (0.748ms)\nℹ tests 51\nℹ suites 0\nℹ pass 51\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 287.5203\n",
+        "stderr": "",
+        "counts": null,
+        "evidence_state": "pass"
+      }
+    ]
+  }
+}
