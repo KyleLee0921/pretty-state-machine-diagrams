@@ -4,9 +4,10 @@ import {parse,build} from './pa.mjs';
 import {compilePA} from './hierarchical.mjs';
 import {render} from './renderer.mjs';
 import {audit} from './audit.mjs';
+import {isSchema1Model,adaptSchema1} from './schema1-adapter.mjs';
 import {hierarchicalSource,hierarchicalMetadata} from './extended-example.mjs';
 import {paExample,metadataExample,orthogonalExample,symbolsExample,boundaryExample,parallelExample} from './examples.mjs';
-const $=id=>document.getElementById(id),source=$('source'),metadata=$('metadata'),mode=$('mode'),diagram=$('diagram'),diagnostic=$('diagnostic');let svg='',modelData=null;
+const $=id=>document.getElementById(id),source=$('source'),metadata=$('metadata'),mode=$('mode'),diagram=$('diagram'),diagnostic=$('diagnostic');let svg='',modelData=null,zoom=1;
 function switchMode(){const pa=['pa','extended'].includes(mode.value);$('source-label').firstChild.textContent=mode.value==='json'?'SMD Model + Layout JSON':'Process Algebra';$('metadata-label').hidden=!pa;}
 // 將 SVG 放入可量測的畫面，回傳 SVG 元素供查詢標籤的實際邊界。
 function showSvg(markup) {
@@ -40,10 +41,31 @@ function renderDiagram({model, layout}) {
   output.diagnostics.push(...transitionEndpointDiagnostics(diagram.firstElementChild, model));
   return output;
 }
+function applyZoom(){
+  const el=diagram.firstElementChild;
+  if(!el||el.localName!=='svg')return;
+  if(Math.abs(zoom-1)<1e-6){
+    el.style.removeProperty('width');
+    el.style.removeProperty('min-width');
+    el.style.removeProperty('height');
+    if(!el.getAttribute('style'))el.removeAttribute('style');
+  }else{
+    const vb=el.viewBox?.baseVal;
+    if(vb&&vb.width>0&&vb.height>0){
+      el.style.minWidth='0';
+      el.style.width=Math.round(vb.width*zoom)+'px';
+      el.style.height=Math.round(vb.height*zoom)+'px';
+    }
+  }
+  $('zoom-reset').textContent=Math.round(zoom*100)+'%';
+}
 function generate(){svg='';modelData=null;diagram.replaceChildren();$('download').disabled=true;$('export-model').disabled=true;$('model-details').hidden=true;$('ast').hidden=true;$('ast').textContent='';diagram.hidden=false;
  try{if(mode.value==='syntax'){const ast=inspectPA(source.value,{opaqueConditions:true});$('ast').textContent=JSON.stringify(ast,null,2);$('ast').hidden=false;diagram.hidden=true;diagnostic.className='';diagnostic.textContent='語法檢查：暫定詞法；condition 只保留文字，不推導 UML 語意。';return;}
- const data=mode.value==='pa'?build(parse(source.value),JSON.parse(metadata.value)):mode.value==='extended'?compilePA(source.value,JSON.parse(metadata.value)):JSON.parse(source.value);
- const output=renderDiagram(data);svg=output.svg;modelData={model:data.model,layout:data.layout};$('download').disabled=false;$('export-model').disabled=false;$('model-output').textContent=JSON.stringify(modelData,null,2);$('model-details').hidden=false;diagnostic.className='';const messages=[...(data.diagnostics??[]),...output.diagnostics,...($('audit').checked?audit(data.model,data.layout):[])];diagnostic.textContent=(mode.value==='pa'?'基本 PA 預覽：外部 continuation、暫定布局。':mode.value==='extended'?'階層 PA 預覽：使用明確選定的暫定規則，非核定語意。':'明確的 Model + Layout 輸入。')+(messages.length?'\n'+messages.join('\n'):'\n未發現基本渲染問題（非完整 UML 驗證）。');
+ let data;
+ if(mode.value==='pa'){data=build(parse(source.value),JSON.parse(metadata.value));}
+ else if(mode.value==='extended'){data=compilePA(source.value,JSON.parse(metadata.value));}
+ else{const raw=JSON.parse(source.value);data=isSchema1Model(raw)?adaptSchema1(raw):raw;}
+ const output=renderDiagram(data);svg=output.svg;modelData={model:data.model,layout:data.layout};applyZoom();$('download').disabled=false;$('export-model').disabled=false;$('model-output').textContent=JSON.stringify(modelData,null,2);$('model-details').hidden=false;diagnostic.className='';const messages=[...(data.diagnostics??[]),...output.diagnostics,...($('audit').checked?audit(data.model,data.layout):[])];diagnostic.textContent=(mode.value==='pa'?'基本 PA 預覽：外部 continuation、暫定布局。':mode.value==='extended'?'階層 PA 預覽：使用明確選定的暫定規則，非核定語意。':'明確的 Model + Layout 輸入。')+(messages.length?'\n'+messages.join('\n'):'\n未發現基本渲染問題（非完整 UML 驗證）。');
  }catch(e){diagnostic.className='error';diagnostic.textContent=e.message;}}
 function loadPA(extended=false){mode.value=extended?'extended':'pa';source.value=extended?hierarchicalSource:paExample;metadata.value=JSON.stringify(extended?hierarchicalMetadata:metadataExample,null,2);switchMode();generate();}
 function loadFixture(f){mode.value='json';source.value=JSON.stringify(f(),null,2);switchMode();generate();}
@@ -68,5 +90,31 @@ $('examples').onchange = ({currentTarget}) => {
   load?.();
 };
 mode.onchange=switchMode;$('render').onclick=generate;$('audit').onchange=generate;
+$('zoom-in').onclick=()=>{zoom=Math.min(zoom*1.2,3);applyZoom();};
+$('zoom-out').onclick=()=>{zoom=Math.max(zoom/1.2,0.25);applyZoom();};
+$('zoom-reset').onclick=()=>{zoom=1;applyZoom();};
+$('zoom-fit').onclick=()=>{
+  const el=diagram.firstElementChild;
+  if(!el||el.localName!=='svg')return;
+  const vb=el.viewBox?.baseVal;
+  if(vb&&vb.width>0&&vb.height>0){
+    const w=Math.max(100,diagram.clientWidth-24);
+    zoom=Math.min(w/vb.width,1.5);
+    applyZoom();
+  }
+};
+$('file-input').onchange=async e=>{
+  const file=e.target.files?.[0];
+  if(!file)return;
+  mode.value='json';
+  switchMode();
+  source.value=await file.text();
+  generate();
+  e.target.value='';
+};
+$('copy-input').onclick=async()=>{
+  try{await navigator.clipboard.writeText(source.value);diagnostic.className='';diagnostic.textContent='已複製目前輸入內容。';}
+  catch{diagnostic.className='error';diagnostic.textContent='無法存取剪貼簿，請直接選取文字複製。';}
+};
 function download(content,type,name){const url=URL.createObjectURL(new Blob([content],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 $('download').onclick=()=>{if(svg)download(svg,'image/svg+xml','state-machine.svg');};$('export-model').onclick=()=>{if(modelData)download(JSON.stringify(modelData,null,2),'application/json','state-machine-model.json');};loadPA(true);

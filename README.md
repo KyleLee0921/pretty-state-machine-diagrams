@@ -65,9 +65,9 @@
 - `index.html` / `styles.css` / `src/main.mjs`：UI、輸入、展示、診斷、匯出
 - `src/pa.mjs`：原有基本 PA 模式；`src/syntax.mjs`：語法 AST（暫定詞法）
 - `src/hierarchical.mjs`：opt-in AST-to-model adapter；`src/preview-layout.mjs`：暫定幾何
-- `src/renderer.mjs`：SVG；`src/geometry.mjs`：尺寸與 ownership 診斷；`src/svg-path.mjs`：path 語法檢查；`src/audit.mjs`：額外連線及文字警告
+- `src/renderer.mjs`：SVG；`src/geometry.mjs`：尺寸與 ownership 診斷；`src/svg-path.mjs`：path 語法檢查；`src/audit.mjs`：額外連線及文字警告；`src/schema1-adapter.mjs`：外部 Schema 1.0 JSON 轉譯與相容適配
 - `src/examples.mjs` / `src/extended-example.mjs`：人工 fixtures 與真實 PA 預覽
-- `tests/core.test.mjs`：44 Node tests；`checks.json`：groupctl v0.3.3 checks-file，執行同一套測試
+- `tests/core.test.mjs`：48 Node tests；`checks.json`：groupctl v0.3.3 checks-file，執行同一套測試
 - `tools/build_standalone.py`：獨立展示頁生成器
 - `docs/acceptance.md`：需求對應、測試證據、剩餘限制及交接
 

@@ -88,3 +88,129 @@ test('preview semantic adapter returns model and AST without layout', () => {
 
 import {previewLayout} from '../src/preview-layout.mjs';
 import {buildPreviewModel} from '../src/hierarchical.mjs';
+import {isSchema1Model,adaptSchema1} from '../src/schema1-adapter.mjs';
+
+test('schema1 adapter converts nested orthogonal Schema 1.0 JSON, disambiguates IDs, and renders cleanly', () => {
+  const schema1 = {
+    schemaVersion: '1.0',
+    title: 'Controller lifecycle',
+    width: 1100,
+    height: 690,
+    states: [
+      { id: 'boot', kind: 'simple', name: 'Booting', x: 105, y: 285, width: 145, height: 64 },
+      {
+        id: 'operating', kind: 'composite', name: 'Operating', x: 365, y: 105, width: 560, height: 440,
+        regionDirection: 'horizontal',
+        regions: [
+          {
+            id: 'motor', name: 'Motor Control',
+            states: [{ id: 'running', kind: 'simple', name: 'Running', x: 405, y: 205, width: 150, height: 68 }],
+            pseudostates: [{ id: 'motor-init', type: 'initial', x: 385, y: 239 }],
+            transitions: [{ id: 'mi', path: [{ x: 385, y: 239 }, { x: 405, y: 239 }], trigger: 'powerOn' }]
+          },
+          {
+            id: 'monitor', name: 'Monitoring',
+            states: [{ id: 'ready', kind: 'simple', name: 'Ready', x: 675, y: 205, width: 165, height: 68 }],
+            transitions: [{ id: 'ready', path: [{ x: 405, y: 239 }, { x: 675, y: 239 }], trigger: 'sync', guard: 'ok' }]
+          }
+        ]
+      }
+    ],
+    pseudostates: [
+      { id: 'initial', type: 'initial', x: 55, y: 317 },
+      { id: 'final', type: 'final', x: 1000, y: 320 }
+    ],
+    transitions: [
+      { id: 'start', path: [{ x: 64, y: 317 }, { x: 105, y: 317 }], trigger: 'start' },
+      { id: 'enter', path: [{ x: 250, y: 317 }, { x: 365, y: 325 }], trigger: 'bootComplete', labelX: 300, labelY: 300 }
+    ]
+  };
+  assert.equal(isSchema1Model(schema1), true);
+  const adapted = adaptSchema1(schema1);
+  assert.equal(adapted.model.regions.length, 2);
+  const out = render(adapted.model, adapted.layout);
+  assert.match(out.svg, />Motor Control<\/text>/);
+  assert.match(out.svg, />Monitoring<\/text>/);
+  assert.match(out.svg, />sync \[ok\]<\/text>/);
+  assert.equal(out.diagnostics.some((d) => d.includes('outside parent region')), false);
+});
+
+test('schema1 adapter preserves unnamed elements, behaviors, deepHistory, and draws junction as circle not diamond', () => {
+  const schema1 = {
+    schemaVersion: '1.0',
+    width: 900,
+    height: 520,
+    states: [
+      { id: 'unnamed-state', kind: 'simple', x: 120, y: 190, width: 150, height: 70 },
+      {
+        id: 'processing', kind: 'composite', name: 'Processing', x: 420, y: 100, width: 340, height: 300,
+        behaviors: [
+          { kind: 'entry', expression: 'initialize()' },
+          { kind: 'defer', event: 'timeout' },
+          { kind: 'invariant', expression: 'count >= 0' }
+        ],
+        regions: [{
+          id: 'region-unnamed',
+          states: [{ id: 'working', kind: 'simple', name: 'Working', x: 470, y: 230, width: 130, height: 60 }],
+          pseudostates: [{ id: 'hist', type: 'deepHistory', x: 450, y: 260 }],
+          transitions: [{ path: [{ x: 450, y: 260 }, { x: 470, y: 260 }], trigger: 'resume' }]
+        }]
+      }
+    ],
+    pseudostates: [
+      { id: 'junc', type: 'junction', x: 340, y: 225 },
+      { id: 'ch', type: 'choice', x: 340, y: 320 }
+    ],
+    transitions: [
+      { path: [{ x: 270, y: 225 }, { x: 340, y: 225 }], label: 'go [valid] / act()' }
+    ]
+  };
+  const { model, layout } = adaptSchema1(schema1);
+  const out = render(model, layout);
+  assert.doesNotMatch(out.svg, />unnamed-state<\/text>/);
+  assert.doesNotMatch(out.svg, />region-unnamed<\/text>/);
+  assert.match(out.svg, />entry \/ initialize\(\)<\/text>/);
+  assert.match(out.svg, />timeout \/ defer<\/text>/);
+  assert.match(out.svg, />\{count &gt;= 0\}<\/text>/);
+  assert.match(out.svg, />H\*<\/text>/);
+  assert.match(out.svg, />go \[valid\] \/ act\(\)<\/text>/);
+  assert.match(out.svg, /data-vertex="junc" data-kind="junction"><circle/);
+  assert.match(out.svg, /data-vertex="ch" data-kind="choice"><path/);
+});
+
+test('schema1 adapter fixes vertical region overlap with header/behaviors and honors vertical fork/join orientation', () => {
+  const schema1 = {
+    schemaVersion: '1.0',
+    width: 800,
+    height: 500,
+    states: [
+      {
+        id: 'comp', kind: 'composite', name: 'Comp', x: 100, y: 50, width: 400, height: 320,
+        regionDirection: 'vertical',
+        behaviors: [{ kind: 'entry', expression: 'setup()' }],
+        regions: [
+          { id: 'r1', name: 'Top', states: [{ id: 's1', kind: 'simple', name: 'S1', x: 140, y: 150, width: 120, height: 50 }] },
+          { id: 'r2', name: 'Bottom', states: [{ id: 's2', kind: 'simple', name: 'S2', x: 140, y: 270, width: 120, height: 50 }] }
+        ]
+      }
+    ],
+    pseudostates: [
+      { id: 'fk', type: 'fork', x: 50, y: 200, orientation: 'vertical' },
+      { id: 'jn', type: 'join', x: 560, y: 200, orientation: 'horizontal' }
+    ],
+    transitions: []
+  };
+  const { model, layout } = adaptSchema1(schema1);
+  assert.ok(layout.regions.r1.y >= 110);
+  assert.ok(layout.regions.r2.y >= layout.regions.r1.y + layout.regions.r1.height - 0.01);
+  assert.ok(layout.vertices.fk.height > layout.vertices.fk.width);
+  assert.ok(layout.vertices.jn.width > layout.vertices.jn.height);
+  assert.equal(render(model, layout).diagnostics.some((d) => d.includes('overlap')), false);
+});
+
+test('schema1 adapter rejects invalid schemaVersion and missing geometry', () => {
+  assert.equal(isSchema1Model({ schemaVersion: '2.0' }), false);
+  assert.throws(() => adaptSchema1({ schemaVersion: '2.0' }), /schemaVersion/);
+  assert.throws(() => adaptSchema1({ schemaVersion: '1.0', width: 0, height: 100, states: [], transitions: [] }), /positive numeric/);
+  assert.throws(() => adaptSchema1({ schemaVersion: '1.0', width: 100, height: 100, states: [{ kind: 'simple', x: 0, y: 0, width: 10 }], transitions: [] }), /positive numeric geometry/);
+});
