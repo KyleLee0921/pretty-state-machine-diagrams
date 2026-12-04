@@ -5,6 +5,7 @@ import {compilePA} from './hierarchical.mjs';
 import {render} from './renderer.mjs';
 import {audit} from './audit.mjs';
 import {isSchema1Model,adaptSchema1} from './schema1-adapter.mjs';
+import {isGroupFModel,adaptGroupF} from './groupf-adapter.mjs';
 import {hierarchicalSource,hierarchicalMetadata} from './extended-example.mjs';
 import {paExample,metadataExample,orthogonalExample,symbolsExample,boundaryExample,parallelExample} from './examples.mjs';
 const $=id=>document.getElementById(id),source=$('source'),metadata=$('metadata'),mode=$('mode'),diagram=$('diagram'),diagnostic=$('diagnostic');let svg='',modelData=null,zoom=1;
@@ -59,13 +60,22 @@ function applyZoom(){
   }
   $('zoom-reset').textContent=Math.round(zoom*100)+'%';
 }
-function generate(){svg='';modelData=null;diagram.replaceChildren();$('download').disabled=true;$('export-model').disabled=true;$('model-details').hidden=true;$('ast').hidden=true;$('ast').textContent='';diagram.hidden=false;
+function applySearchHighlight(){
+  const root=diagram.firstElementChild;
+  if(!root||root.localName!=='svg')return;
+  const q=($('search-diagram')?.value??'').trim().toLowerCase();
+  for(const t of root.querySelectorAll('text')){
+    if(!q)t.classList.remove('search-hit');
+    else t.classList.toggle('search-hit',t.textContent.toLowerCase().includes(q));
+  }
+}
+function generate(){svg='';modelData=null;diagram.replaceChildren();$('download').disabled=true;$('download-png').disabled=true;$('export-model').disabled=true;$('model-details').hidden=true;$('ast').hidden=true;$('ast').textContent='';diagram.hidden=false;
  try{if(mode.value==='syntax'){const ast=inspectPA(source.value,{opaqueConditions:true});$('ast').textContent=JSON.stringify(ast,null,2);$('ast').hidden=false;diagram.hidden=true;diagnostic.className='';diagnostic.textContent='語法檢查：暫定詞法；condition 只保留文字，不推導 UML 語意。';return;}
  let data;
  if(mode.value==='pa'){data=build(parse(source.value),JSON.parse(metadata.value));}
  else if(mode.value==='extended'){data=compilePA(source.value,JSON.parse(metadata.value));}
- else{const raw=JSON.parse(source.value);data=isSchema1Model(raw)?adaptSchema1(raw):raw;}
- const output=renderDiagram(data);svg=output.svg;modelData={model:data.model,layout:data.layout};applyZoom();$('download').disabled=false;$('export-model').disabled=false;$('model-output').textContent=JSON.stringify(modelData,null,2);$('model-details').hidden=false;diagnostic.className='';const messages=[...(data.diagnostics??[]),...output.diagnostics,...($('audit').checked?audit(data.model,data.layout):[])];diagnostic.textContent=(mode.value==='pa'?'基本 PA 預覽：外部 continuation、暫定布局。':mode.value==='extended'?'階層 PA 預覽：使用明確選定的暫定規則，非核定語意。':'明確的 Model + Layout 輸入。')+(messages.length?'\n'+messages.join('\n'):'\n未發現基本渲染問題（非完整 UML 驗證）。');
+ else{const raw=JSON.parse(source.value);data=isSchema1Model(raw)?adaptSchema1(raw):isGroupFModel(raw)?adaptGroupF(raw):raw;}
+ const output=renderDiagram(data);svg=output.svg;modelData={model:data.model,layout:data.layout};applyZoom();applySearchHighlight();$('download').disabled=false;$('download-png').disabled=false;$('export-model').disabled=false;$('model-output').textContent=JSON.stringify(modelData,null,2);$('model-details').hidden=false;diagnostic.className='';const messages=[...(data.diagnostics??[]),...output.diagnostics,...($('audit').checked?audit(data.model,data.layout):[])];diagnostic.textContent=(mode.value==='pa'?'基本 PA 預覽：外部 continuation、暫定布局。':mode.value==='extended'?'階層 PA 預覽：使用明確選定的暫定規則，非核定語意。':'明確的 Model + Layout 輸入。')+(messages.length?'\n'+messages.join('\n'):'\n未發現基本渲染問題（非完整 UML 驗證）。');
  }catch(e){diagnostic.className='error';diagnostic.textContent=e.message;}}
 function loadPA(extended=false){mode.value=extended?'extended':'pa';source.value=extended?hierarchicalSource:paExample;metadata.value=JSON.stringify(extended?hierarchicalMetadata:metadataExample,null,2);switchMode();generate();}
 function loadFixture(f){mode.value='json';source.value=JSON.stringify(f(),null,2);switchMode();generate();}
@@ -116,5 +126,29 @@ $('copy-input').onclick=async()=>{
   try{await navigator.clipboard.writeText(source.value);diagnostic.className='';diagnostic.textContent='已複製目前輸入內容。';}
   catch{diagnostic.className='error';diagnostic.textContent='無法存取剪貼簿，請直接選取文字複製。';}
 };
+$('search-diagram').oninput=applySearchHighlight;
 function download(content,type,name){const url=URL.createObjectURL(new Blob([content],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-$('download').onclick=()=>{if(svg)download(svg,'image/svg+xml','state-machine.svg');};$('export-model').onclick=()=>{if(modelData)download(JSON.stringify(modelData,null,2),'application/json','state-machine-model.json');};loadPA(true);
+$('download').onclick=()=>{if(svg)download(svg,'image/svg+xml','state-machine.svg');};
+$('download-png').onclick=()=>{
+  if(!svg||!modelData?.layout)return;
+  const {width,height}=modelData.layout;
+  const scale=2,url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml;charset=utf-8'}));
+  const img=new Image();
+  img.onload=()=>{
+    const canvas=document.createElement('canvas');
+    canvas.width=Math.round(width*scale);canvas.height=Math.round(height*scale);
+    const ctx=canvas.getContext('2d');
+    ctx.fillStyle='#ffffff';ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.drawImage(img,0,0,canvas.width,canvas.height);
+    URL.revokeObjectURL(url);
+    canvas.toBlob(blob=>{
+      if(!blob)return;
+      const pngUrl=URL.createObjectURL(blob),a=document.createElement('a');
+      a.href=pngUrl;a.download='state-machine.png';a.click();
+      setTimeout(()=>URL.revokeObjectURL(pngUrl),1000);
+    },'image/png');
+  };
+  img.onerror=()=>{URL.revokeObjectURL(url);diagnostic.className='error';diagnostic.textContent='PNG 匯出失敗。';};
+  img.src=url;
+};
+$('export-model').onclick=()=>{if(modelData)download(JSON.stringify(modelData,null,2),'application/json','state-machine-model.json');};loadPA(true);

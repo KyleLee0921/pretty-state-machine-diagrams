@@ -89,6 +89,7 @@ test('preview semantic adapter returns model and AST without layout', () => {
 import {previewLayout} from '../src/preview-layout.mjs';
 import {buildPreviewModel} from '../src/hierarchical.mjs';
 import {isSchema1Model,adaptSchema1} from '../src/schema1-adapter.mjs';
+import {isGroupFModel,adaptGroupF} from '../src/groupf-adapter.mjs';
 
 test('schema1 adapter converts nested orthogonal Schema 1.0 JSON, disambiguates IDs, and renders cleanly', () => {
   const schema1 = {
@@ -213,4 +214,138 @@ test('schema1 adapter rejects invalid schemaVersion and missing geometry', () =>
   assert.throws(() => adaptSchema1({ schemaVersion: '2.0' }), /schemaVersion/);
   assert.throws(() => adaptSchema1({ schemaVersion: '1.0', width: 0, height: 100, states: [], transitions: [] }), /positive numeric/);
   assert.throws(() => adaptSchema1({ schemaVersion: '1.0', width: 100, height: 100, states: [{ kind: 'simple', x: 0, y: 0, width: 10 }], transitions: [] }), /positive numeric geometry/);
+});
+
+test('groupf adapter converts paired 0.1.0-draft model and layout with separatorSegments and Unicode names', () => {
+  const modelDoc = {
+    schemaVersion: '0.1.0-draft',
+    id: 'nested',
+    regions: [{
+      id: 'root',
+      vertices: [
+        { id: 'start', kind: 'pseudostate', pseudostateKind: 'initial' },
+        {
+          id: 'operating', kind: 'composite', displayName: 'Operating',
+          behaviors: { entry: ['prepare()'], exit: ['release()'], invariant: 'active == true' },
+          regions: [
+            { id: 'r1', vertices: [{ id: 's1', kind: 'state', displayName: '待機', behaviors: { do: ['step()'], defer: ['pause'] } }], transitions: [] },
+            { id: 'r2', displayName: 'Monitoring', vertices: [{ id: 's2', kind: 'state' }, { id: 'end2', kind: 'final' }], transitions: [{ id: 't2', sourceId: 's2', targetId: 'end2', triggers: ['done'], guard: 'ok', effect: 'flush()' }] }
+          ]
+        }
+      ],
+      transitions: [{ id: 'begin', sourceId: 'start', targetId: 'operating', sourceText: 'boot [ready] / init()' }]
+    }]
+  };
+  const layoutDoc = {
+    schemaVersion: '0.1.0-draft',
+    modelId: 'nested',
+    viewport: { x: 0, y: 0, width: 720, height: 440 },
+    nodes: {
+      start: { bounds: { x: 24, y: 214, width: 12, height: 12 } },
+      operating: { bounds: { x: 66, y: 25, width: 570, height: 384 } },
+      s1: { bounds: { x: 100, y: 120, width: 140, height: 70 } },
+      s2: { bounds: { x: 100, y: 315, width: 140, height: 45 } },
+      end2: { bounds: { x: 420, y: 330, width: 16, height: 16 } }
+    },
+    regions: {
+      root: { bounds: { x: 10, y: 10, width: 700, height: 420 } },
+      r1: { bounds: { x: 66, y: 95, width: 570, height: 180 } },
+      r2: {
+        bounds: { x: 66, y: 275, width: 570, height: 134 },
+        labelBounds: { x: 264, y: 266, width: 88, height: 18 },
+        separatorSegments: [
+          [{ x: 66, y: 275 }, { x: 258, y: 275 }],
+          [{ x: 358, y: 275 }, { x: 636, y: 275 }]
+        ]
+      }
+    },
+    edges: {
+      begin: { points: [{ x: 36, y: 220 }, { x: 66, y: 220 }], labelBounds: { x: 36, y: 196, width: 30, height: 16 } },
+      t2: { points: [{ x: 240, y: 338 }, { x: 420, y: 338 }], labelBounds: { x: 260, y: 318, width: 140, height: 16 } }
+    }
+  };
+  assert.equal(isGroupFModel({ model: modelDoc, layout: layoutDoc }), true);
+  const adapted = adaptGroupF({ model: modelDoc, layout: layoutDoc });
+  const out = render(adapted.model, adapted.layout);
+  assert.match(out.svg, />待機<\/text>/);
+  assert.doesNotMatch(out.svg, />s2<\/text>/);
+  assert.match(out.svg, />Monitoring<\/text>/);
+  assert.match(out.svg, />done \[ok\] \/ flush\(\)<\/text>/);
+  assert.match(out.svg, />boot \[ready\] \/ init\(\)<\/text>/);
+  assert.match(out.svg, />\{active == true\}<\/text>/);
+  assert.match(out.svg, />pause \/ defer<\/text>/);
+});
+
+test('groupf adapter accepts standalone SMD model without layout via previewLayout', () => {
+  const modelOnly = {
+    schemaVersion: '0.1.0-draft',
+    id: 'basic',
+    regions: [{
+      id: 'root',
+      vertices: [
+        { id: 'start', kind: 'pseudostate', pseudostateKind: 'initial' },
+        { id: 'idle', kind: 'state', displayName: 'Idle' },
+        { id: 'end', kind: 'final' }
+      ],
+      transitions: [
+        { id: 'begin', sourceId: 'start', targetId: 'idle' },
+        { id: 'finish', sourceId: 'idle', targetId: 'end', triggers: ['done'] }
+      ]
+    }]
+  };
+  const adapted = adaptGroupF(modelOnly);
+  assert.ok(adapted.diagnostics.some((d) => d.includes('previewLayout')));
+  const out = render(adapted.model, adapted.layout);
+  assert.match(out.svg, />Idle<\/text>/);
+  assert.match(out.svg, />done<\/text>/);
+});
+
+test('groupf adapter maps all pseudostates, boundary entry/exit points, and rejects mismatched modelId', () => {
+  const modelDoc = {
+    schemaVersion: '0.1.0-draft',
+    id: 'm1',
+    regions: [{
+      id: 'root',
+      vertices: [
+        {
+          id: 'comp', kind: 'composite', displayName: 'Box',
+          regions: [{
+            id: 'inner',
+            vertices: [
+              { id: 'ep', kind: 'pseudostate', pseudostateKind: 'entryPoint' },
+              { id: 'xp', kind: 'pseudostate', pseudostateKind: 'exitPoint' },
+              { id: 'sh', kind: 'pseudostate', pseudostateKind: 'shallowHistory' },
+              { id: 'term', kind: 'pseudostate', pseudostateKind: 'terminate' }
+            ],
+            transitions: []
+          }]
+        }
+      ],
+      transitions: []
+    }]
+  };
+  const layoutDoc = {
+    schemaVersion: '0.1.0-draft',
+    modelId: 'm1',
+    viewport: { x: 0, y: 0, width: 500, height: 300 },
+    nodes: {
+      comp: { bounds: { x: 100, y: 50, width: 300, height: 200 } },
+      ep: { bounds: { x: 92, y: 140, width: 16, height: 16 } },
+      xp: { bounds: { x: 392, y: 140, width: 16, height: 16 } },
+      sh: { bounds: { x: 150, y: 140, width: 20, height: 20 } },
+      term: { bounds: { x: 250, y: 140, width: 16, height: 16 } }
+    },
+    regions: {
+      root: { bounds: { x: 0, y: 0, width: 500, height: 300 } },
+      inner: { bounds: { x: 101, y: 85, width: 298, height: 164 } }
+    },
+    edges: {}
+  };
+  const adapted = adaptGroupF({ model: modelDoc, layout: layoutDoc });
+  assert.equal(adapted.model.vertices.find((v) => v.id === 'ep').boundaryOwner, 'comp');
+  assert.equal(adapted.model.vertices.find((v) => v.id === 'xp').boundaryOwner, 'comp');
+  const out = render(adapted.model, adapted.layout);
+  assert.match(out.svg, />H<\/text>/);
+  assert.match(out.svg, /data-kind="terminate"/);
+  assert.throws(() => adaptGroupF({ model: modelDoc, layout: { ...layoutDoc, modelId: 'other' } }), /modelId/);
 });
