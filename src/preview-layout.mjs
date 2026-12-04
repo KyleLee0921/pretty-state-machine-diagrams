@@ -9,7 +9,7 @@ export function previewLayout(model){
  const gap=Math.max(145,...model.transitions.map(t=>estimate(formatLabel(t.label))+55));
  function vertexSize(v){if(size.has(v.id))return size.get(v.id);let w=120,h=54;
   const lines=[...(v.behaviors??[]),...(v.internalTransitions??[]).map(formatLabel)];
-  if(v.kind==='composite'){const rs=children(v.id);const ps=rs.map(r=>plan(r.id));const header=(v.name?36:12)+(lines.length?lines.length*18+18:0)+(rs[0]?.name?18:0);w=Math.max(180,estimate(v.name)+40,...ps.map((p,i)=>Math.max(p.w+32,estimate(rs[i].name)+55)));h=header+ps.reduce((a,p,i)=>a+p.h+24+(rs[i].name?22:0),0)+12;size.set(v.id,{w,h,header});return size.get(v.id);}
+  if(v.kind==='composite'){const rs=children(v.id);const ps=rs.map(r=>plan(r.id));const header=(v.name?36:12)+(lines.length?lines.length*18+18:0)+(rs[0]?.name?18:0);w=Math.max(180,estimate(v.name)+40,...lines.map(line=>estimate(line)+28),...ps.map((p,i)=>Math.max(p.w+32,estimate(rs[i].name)+55)));h=header+ps.reduce((a,p,i)=>a+p.h+24+(rs[i].name?22:0),0)+12;size.set(v.id,{w,h,header});return size.get(v.id);}
   if(['simple','submachine'].includes(v.kind)){w=Math.max(w,estimate(v.name)+estimate(v.submachine)+35,...lines.map(s=>estimate(s)+28));h=Math.max(h,(v.name?34:10)+lines.length*18+18);}else {w=h=28;if(v.kind==='initial')w=h=18;if(v.kind==='junction')w=h=10;if(['fork','join'].includes(v.kind)){w=8;h=95;}}
   size.set(v.id,{w,h});return size.get(v.id);
  }

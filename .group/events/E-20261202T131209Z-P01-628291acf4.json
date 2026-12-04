@@ -1,0 +1,22 @@
+{
+  "protocol_version": "0.1",
+  "event_id": "E-20261202T131209Z-P01-628291acf4",
+  "event_type": "review",
+  "group_id": "G01",
+  "person_id": "P01",
+  "created_at": "2026-12-02T13:12:09.785794Z",
+  "related_events": [
+    "E-20261127T084517Z-B122045017-9dc9aa2621"
+  ],
+  "change_id": "C-B122045017-867423e52b",
+  "verdict": "accept",
+  "summary": "Inspected the exact transition geometry, renderer/UI wiring, browser harness and fixtures. No defect found. Ran node tests/browser.mjs in an isolated worktree at the inspected commit: browser cases 01–23 passed, export/round-trip checks passed, and no uncaught browser exceptions or HTTP asset failures were reported. The worktree and generated evidence directory were removed after the run. Core tests were not run in this review; formal PA semantics remain open.",
+  "issues": [],
+  "tests_run": [
+    "node tests/browser.mjs at 1a1304917294b4963706ace086189b6a98eb859c: exit 0; cases 01–23 plus export/round-trip and HTTP/exception checks passed. Core tests not run."
+  ],
+  "inspected_commit": "1a1304917294b4963706ace086189b6a98eb859c",
+  "evidence": [
+    "Exact change diff and surrounding code inspected; isolated worktree cleaned after browser run. Integration overlap warnings are risk indicators, not confirmed Git conflicts."
+  ]
+}

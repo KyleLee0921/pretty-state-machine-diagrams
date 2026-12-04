@@ -1,0 +1,25 @@
+{
+  "protocol_version": "0.1",
+  "event_id": "E-20261202T134733Z-P01-736af94f0d",
+  "event_type": "final_candidate",
+  "group_id": "G01",
+  "person_id": "P01",
+  "created_at": "2026-12-02T13:47:33.461179Z",
+  "related_events": [
+    "E-20261202T134720Z-P01-81472d387c"
+  ],
+  "canonical_commit": "44e50dcf12afc7f1e7b92bb6a81826730b8b9381",
+  "candidate_report_path": ".group/final/candidate.md",
+  "test_evidence": [
+    "E-20261202T134720Z-P01-81472d387c"
+  ],
+  "known_issues": [
+    "PA 操作語意 O01–O15 及部分 UML 表示仍未獲教授核定；系統只支援明確 opt-in 的暫定預覽，不宣稱完整 PA/UML 符合。",
+    "幾何自動布局與路徑/碰撞檢查不完整；複雜圖需提供外部 layout，並由人檢查視覺品質。",
+    "本次核心測試 44/44、Chrome 瀏覽器驗收 23/23 通過；尚未取得教授或團隊對最終語意及交付的正式驗收。歷史 compressed formatting 與 legacy parser 架構風險仍存在。瀏覽器自動驗收後，尚無本次工作之人工視覺檢查證據。"
+  ],
+  "report_sha256": "0cd96befa7027c2f0863dda2f0e7aa37b35d16bab6901849db758aae9e25634f",
+  "dispositions": {},
+  "human_evidence": [],
+  "evidence_mode": "real"
+}

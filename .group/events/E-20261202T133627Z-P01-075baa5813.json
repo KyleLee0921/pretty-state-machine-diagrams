@@ -1,0 +1,18 @@
+{
+  "protocol_version": "0.1",
+  "event_id": "E-20261202T133627Z-P01-075baa5813",
+  "event_type": "finding",
+  "group_id": "G01",
+  "person_id": "P01",
+  "created_at": "2026-12-02T13:36:27.480033Z",
+  "related_events": [
+    "E-20261127T084737Z-P01-f716a9ad40"
+  ],
+  "summary": "Resolution recorded: The duplicate marker ID finding was fixed by follow-up C-P01-806b982126, which generates a unique automatic marker ID per render while retaining caller-supplied markerId support.",
+  "evidence": [
+    "C-P01-806b982126 is integrated in the current P01 history; the combined renderer passed 44/44 core tests and 23/23 Chrome acceptance cases in the verified integration sequence (E-20261202T132553Z-P01-7ac1fa7539)."
+  ],
+  "resolves_events": [
+    "E-20261127T084737Z-P01-f716a9ad40"
+  ]
+}

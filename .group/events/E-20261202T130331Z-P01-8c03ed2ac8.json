@@ -1,0 +1,22 @@
+{
+  "protocol_version": "0.1",
+  "event_id": "E-20261202T130331Z-P01-8c03ed2ac8",
+  "event_type": "review",
+  "group_id": "G01",
+  "person_id": "P01",
+  "created_at": "2026-12-02T13:03:31.224126Z",
+  "related_events": [
+    "E-20261127T074801Z-P02-96ef5c9556"
+  ],
+  "change_id": "C-P02-938d3736d9",
+  "verdict": "accept",
+  "summary": "The exact change removes the renderer precheck that rejected lowercase relative moveto m, while validatePath accepts both M and m and still validates path structure. The added regression test covers rendering lowercase m and rejecting an invalid path start. Existing integration history records semantic_review pass and tests pass (41 passed); tests were not rerun for this review.",
+  "issues": [],
+  "tests_run": [
+    "Existing groupctl integration/test evidence only; not rerun during this review."
+  ],
+  "inspected_commit": "d720507d85b4e7ae2256319a8f21e025a1063cdc",
+  "evidence": [
+    "Inspected the exact commit diff, src/svg-path.mjs validator, current src/renderer.mjs and groupctl trace C-P02-938d3736d9. No defect found in this change."
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "protocol_version": "0.1",
+  "event_id": "E-20261202T134528Z-P01-a43a2b06de",
+  "event_type": "finding",
+  "group_id": "G01",
+  "person_id": "P01",
+  "created_at": "2026-12-02T13:45:28.448386Z",
+  "related_events": [
+    "E-20261202T130105Z-P01-6f8913b362"
+  ],
+  "summary": "Resolution recorded: Resolved by follow-up C-P01-806b982126: generated marker IDs are unique per render, while explicit markerId remains supported for deterministic output. The exact follow-up commit was accepted after inspection and 44/44 core tests passed.",
+  "evidence": [
+    "Follow-up review E-20261202T134045Z-P01-ecc834935b; exact-commit test E-20261202T134022Z-P01-a1c6a12422; current canonical core test E-20261202T134211Z-P01-6c367d0a0f; Chrome cases 01–23 pass on canonical code."
+  ],
+  "resolves_events": [
+    "E-20261202T130105Z-P01-6f8913b362"
+  ]
+}

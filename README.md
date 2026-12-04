@@ -22,6 +22,7 @@
 
 六個圖形範例與一個 AST 範例。圖表本身白底黑線黑字。圖形審查提示只提醒基本連線與尺寸問題，不是形式驗證；符號 inventory 不是一個合法的完整狀態機。模型和座標必須適用，錯誤會顯示診斷，不會無聲地轉成流程圖。
 
+
 ## PA 預覽的暫定資料契約（O01–O15 未核定）
 
 以下是 opt-in 測試規則，不是教授正式語意。未提供必要 profile 或 metadata 時拒絕推導。完整範例請見 `src/extended-example.mjs` 或介面中的階層 PA 範例。
@@ -56,6 +57,7 @@
 - `region` 指向 parent region；region 的 `parent` 指向 composite。boundaryOwner 是 entry/exit point 的 composite/submachine ID；全域 geometry 必須由上游正確提供。
 - `separator`: x1,y1,x2,y2；具名時需要 gapStart/gapEnd（沿線距離）及 labelX/labelY。若無 separator 則具名 region 診斷。未命名只畫虛線。
 - `label`: trigger/guard/effect 的原始文字，guard 不含外層方括號，effect 不含前置斜線。`path` 是明確供應的 SVG path（空格分開的 arc flags），包括曲線、自迴圈、跨界及多重轉移。Renderer 不重排 geometry。
+- 渲染器也可以 `render(model, layout, {markerId})` 接受可選 markerId；自訂值須符合 XML ID 格式。未指定時每次渲染會產生唯一 ID；需要可重現的 SVG 時可提供固定 markerId。
 - 輸入文字經 XML escape，不執行 PA action/guard。白色 SVG 背景，黑色符號、線、字，箭頭一致。內部 ID 可留於 SVG data attributes，但不是可見名稱。
 
 ## 檔案架構
@@ -65,7 +67,7 @@
 - `src/hierarchical.mjs`：opt-in AST-to-model adapter；`src/preview-layout.mjs`：暫定幾何
 - `src/renderer.mjs`：SVG；`src/geometry.mjs`：尺寸與 ownership 診斷；`src/svg-path.mjs`：path 語法檢查；`src/audit.mjs`：額外連線及文字警告
 - `src/examples.mjs` / `src/extended-example.mjs`：人工 fixtures 與真實 PA 預覽
-- `tests/core.test.mjs`：41 Node tests；`checks.json`：groupctl v0.3.3 checks-file，執行同一套測試
+- `tests/core.test.mjs`：44 Node tests；`checks.json`：groupctl v0.3.3 checks-file，執行同一套測試
 - `tools/build_standalone.py`：獨立展示頁生成器
 - `docs/acceptance.md`：需求對應、測試證據、剩餘限制及交接
 
@@ -81,3 +83,16 @@ groupctl status --format text
 ```
 
 發布不是整合或 FINAL；保留 change ID 供組員 Review / Integration。不要用本版假裝已達全部 MUST。正式語意、正式 geometry 介面、UML conformance 與跨組整合仍須確認。
+
+## 本機交付增補
+
+Python 3 可用來啟動靜態 HTTP Server，Node.js 22+ 用於測試，Chrome 用於驗收。無須安裝 npm 套件。
+執行 `py -m http.server 8000 --bind 127.0.0.1` 後，用瀏覽器開啟 http://127.0.0.1:8000/。
+
+- [外部 Model + Layout 介面與範例](docs/layout-interface.md)
+- [待核定的 PA 語意與 UML 表示](docs/open-semantics.md)
+- [驗收範圍與報告](docs/acceptance.md)
+
+## Chrome 回歸驗收
+
+安裝 Chrome 及 Node.js 22 以上後，在專案根目錄執行 `node tests/browser.mjs`。如果 Chrome 路徑與預設值不同，可在執行前設定環境變數 `T23_CHROME` 為 Chrome 執行檔的完整路徑。腳本使用獨立設定檔並自行啟停本機 HTTP Server，會在 `.group/local/browser-evidence/` 留下瀏覽器版本、逐案輸入與結果、截圖及匯出檔。任一案例失敗時，腳本會以非零狀態離開。這套驗收可獨立執行，groupctl 的預設驗證仍為 Node 單元測試。

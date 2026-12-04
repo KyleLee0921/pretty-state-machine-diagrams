@@ -1,0 +1,71 @@
+{
+  "protocol_version": "0.1",
+  "event_id": "E-20261127T084517Z-B122045017-9dc9aa2621",
+  "event_type": "change_published",
+  "group_id": "G01",
+  "person_id": "B122045017",
+  "created_at": "2026-11-27T08:45:17.588960Z",
+  "related_events": [],
+  "change_id": "C-B122045017-867423e52b",
+  "branch": "people/B122045017/work123",
+  "commit": "1a1304917294b4963706ace086189b6a98eb859c",
+  "summary": "Measure SVG labels and diagnose transition endpoints with reproducible Chrome checks",
+  "base_commit": "63a24d14a5a571c284786a49410a19c21a330b43",
+  "files_changed": [
+    ".agents/skills/group-collaboration/SKILL.md",
+    ".agents/skills/group-collaboration/references/commands.md",
+    ".gitignore",
+    "AGENTS.md",
+    "AGENT_COLLABORATION.md",
+    "README.md",
+    "docs/acceptance.md",
+    "docs/comprehensive-layout.json",
+    "docs/layout-interface.md",
+    "docs/open-semantics.md",
+    "index.html",
+    "src/audit.mjs",
+    "src/examples.mjs",
+    "src/extended-example.mjs",
+    "src/geometry.mjs",
+    "src/hierarchical.mjs",
+    "src/main.mjs",
+    "src/pa.mjs",
+    "src/preview-layout.mjs",
+    "src/renderer.mjs",
+    "src/svg-path.mjs",
+    "src/syntax.mjs",
+    "src/transition-geometry.mjs",
+    "styles.css",
+    "tests/branching-pseudostates.json",
+    "tests/browser.mjs",
+    "tests/core.test.mjs",
+    "tests/nested-orthogonal.json",
+    "tools/build_standalone.py"
+  ],
+  "interface_changes": [],
+  "tests_run": [
+    "[\"node\", \"--test\", \"tests/core.test.mjs\"]"
+  ],
+  "known_issues": [
+    "Endpoint diagnostics exclude the open X-shaped Terminate symbol; formal PA semantics remain open.",
+    "Chrome acceptance separately verified 23 cases on Windows; groupctl runs Node checks."
+  ],
+  "proposed_for_integration": true,
+  "validation": {
+    "automated_result": "pass",
+    "results": [
+      {
+        "argv": [
+          "node",
+          "--test",
+          "tests/core.test.mjs"
+        ],
+        "exit_code": 0,
+        "stdout": "✔ prefix and alternatives preserve shared source without inserted choice (2.2474ms)\n✔ explicit C continuation and labels required (0.276ms)\n✔ unsupported grammar and malformed input are diagnosed (0.5397ms)\n✔ label combinations and invalid preformatted guard (0.1457ms)\n✔ orthogonal fixture: nesting, region gap, unnamed node and deterministic SVG (1.0584ms)\n✔ all explicit UML symbol kinds (0.3274ms)\n✔ unknown kind, missing geometry, invalid endpoint, cyclic ownership reject (0.6687ms)\n✔ escape user strings rather than injecting markup (0.2539ms)\n✔ syntax-only AST retains hierarchy, name lexeme, par and span (0.4969ms)\n✔ syntax distinguishes all terminal tokens without assigning semantics (0.3339ms)\n✔ syntax supports strict, seq, >>, pseudo branches and behavior structures (0.1838ms)\n✔ syntax rejects mixed chains, malformed pseudo and unconfirmed condition grammar (0.1443ms)\n✔ boundary example supports explicit boundary ownership and internal transition text only (0.3416ms)\n✔ fork and join fixture preserves explicit orthogonal regions and edges (0.3049ms)\n✔ geometry flags out-of-region vertices, overlap, and detached boundary points (0.6416ms)\n✔ geometry warns of outside canvas and text sizing (0.5283ms)\n✔ extended PA produces an actual hierarchical SMD with two named regions, no flattened product (1.6709ms)\n✔ extended PA refuses implicit profile and undeclared semantics (0.1428ms)\n✔ sequence connects C to next entry, not directly to final (0.1789ms)\n✔ non-completing sequence prefix is rejected rather than drawing disconnected continuation (0.0544ms)\n✔ 0 preview is an unnamed dead end and never implicitly final (0.0978ms)\n✔ explicit pseudostates render without synthesized symbols (0.1643ms)\n✔ initial trigger and topology-dependent pseudo are rejected in PA mode (0.0841ms)\n✔ opaque guarded alt keeps raw conditions and requires opt-in binding (0.2875ms)\n✔ defer/invariant attributes keep explicit display text on state, not edges (0.1506ms)\n✔ reference requires explicit submachine classification (0.1334ms)\n✔ entry-state name must not overwrite root continuation (0.0593ms)\n✔ multiple explicit hierarchy levels survive rendering (0.2769ms)\n✔ external layout is accepted without rearrangement and rendered round-trip (0.5492ms)\n✔ audit reports invalid initial trigger and disconnected pseudostates (0.2263ms)\n✔ render has opaque white SVG background and rejects array labels (0.1623ms)\n✔ strict single-prefix is opt-in; seq remains syntax-only (0.1398ms)\n✔ named first region separator is separated from composite solid header (0.1968ms)\n✔ malformed SVG path is rejected; supported curves and arcs retain syntax (0.2303ms)\n✔ CJK/Unicode region name checks wide character width in separator gap (0.6083ms)\n✔ empty internal transitions and non-state behaviors are diagnosed rather than silently rendered or dropped (0.2278ms)\n✔ SVG marker IDs are deterministic per diagram, distinct across diagrams, and accept optional markerId (0.5124ms)\n✔ parallel branch with both name and attributes requires explicit nesting instead of silently dropping region name (0.2264ms)\n✔ opaque condition list preserves commas inside brace sets and single-quoted strings and rejects unclosed quotes (0.0983ms)\n✔ audit handles missing or partial layout geometry defensively without throwing TypeError (0.0945ms)\n✔ external label bounds widen a vertical divider without moving its anchor or input geometry (0.3976ms)\n✔ a long composite behavior expands default preview geometry (0.2471ms)\n✔ preview semantic adapter returns model and AST without layout (0.1121ms)\nℹ tests 43\nℹ suites 0\nℹ pass 43\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 83.5916\n",
+        "stderr": "",
+        "counts": null,
+        "evidence_state": "pass"
+      }
+    ]
+  }
+}

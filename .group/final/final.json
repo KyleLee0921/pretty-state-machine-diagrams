@@ -1,0 +1,25 @@
+{
+  "protocol_version": "0.1",
+  "group_id": "G01",
+  "canonical_branch": "main",
+  "canonical_commit": "c9e3fe6083765bf2325a06a5903c53e02779c1ba",
+  "report_file": ".group/final/final_report.md",
+  "initiated_by": "P01",
+  "created_at": "2026-12-02T14:20:21.916088Z",
+  "status": "completed_with_known_limitations",
+  "known_limitations": [
+    "PA operational semantics O01–O15 and some UML notation remain unapproved by the professor; only explicit opt-in provisional preview rules are implemented.",
+    "Automatic layout and full path/collision validation are incomplete; complex diagrams need supplied layout and visual review.",
+    "Manual evidence is the user's self-report ‘均通過’; no browser/OS version or screenshots were supplied. No professor approval is claimed."
+  ],
+  "human_confirmation": {
+    "candidate_id": "E-20261202T141351Z-P01-284415fdf5",
+    "canonical_commit": "c9e3fe6083765bf2325a06a5903c53e02779c1ba",
+    "report_sha256": "39ad9bf2e5952c490e14567b8c13bd21afc452b6c2ad736f6d99bf0f62ba4060",
+    "confirmed_by": "P01",
+    "kind": "interactive_human_attestation",
+    "confirmed_at": "2026-12-02T14:20:16.915989Z",
+    "statement": "Operator explicitly confirmed the displayed candidate and report hash."
+  },
+  "evidence_mode": "real"
+}

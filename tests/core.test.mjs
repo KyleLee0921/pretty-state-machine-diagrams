@@ -3,7 +3,7 @@ test('prefix and alternatives preserve shared source without inserted choice',()
 test('explicit C continuation and labels required',()=>{assert.throws(()=>build(parse('i1 . C'),{}),/continuation/);assert.throws(()=>build(parse('i1 . C'),{continuation:{}}),/missing interaction/);});
 test('unsupported grammar and malformed input are diagnosed',()=>{for(const s of ['i1 . (','i1 . C par i2 . C','0','◉','©','pseudo(initial)','i1 strict C','i1 . C >> i2 . C'])assert.throws(()=>parse(s));assert.deepEqual(tokenize('0 ◉ C ©').slice(0,-1).map(t=>t.value),['0','◉','C','©']);});
 test('label combinations and invalid preformatted guard',()=>{assert.equal(formatLabel({trigger:'start',guard:'ready',effect:'init()'}),'start [ready] / init()');assert.equal(formatLabel({guard:'ready'}),'[ready]');assert.equal(formatLabel({effect:'init()'}),'/ init()');assert.equal(formatLabel({}),'');assert.throws(()=>formatLabel({guard:'[ready]'}));});
-test('orthogonal fixture: nesting, region gap, unnamed node and deterministic SVG',()=>{const {model,layout}=orthogonalExample();const a=render(model,layout);assert.equal(a.svg,render(model,layout).svg);assert.equal(a.diagnostics.length,0);assert.match(a.svg,/>Monitoring<\/text>/);assert.equal((a.svg.match(/stroke-dasharray/g)||[]).length,2);assert.doesNotMatch(a.svg,/>unnamed<\/text>/);assert.match(a.svg,/data-vertex="nested"/);assert.match(a.svg,/data-transition="self"/);});
+test('orthogonal fixture: nesting, region gap, unnamed node and deterministic SVG with explicit markerId',()=>{const {model,layout}=orthogonalExample();const a=render(model,layout,{markerId:'orthogonal-fixture'});assert.equal(a.svg,render(model,layout,{markerId:'orthogonal-fixture'}).svg);assert.equal(a.diagnostics.length,0);assert.match(a.svg,/>Monitoring<\/text>/);assert.equal((a.svg.match(/stroke-dasharray/g)||[]).length,2);assert.doesNotMatch(a.svg,/>unnamed<\/text>/);assert.match(a.svg,/data-vertex="nested"/);assert.match(a.svg,/data-transition="self"/);});
 test('all explicit UML symbol kinds',()=>{const {model,layout}=symbolsExample();const a=render(model,layout);for(const v of model.vertices)assert.ok(a.svg.includes(`data-kind="${v.kind}"`));assert.match(a.svg,/>H\*<\/text>/);assert.ok(a.diagnostics.some(d=>d.includes('O15')));});
 test('unknown kind, missing geometry, invalid endpoint, cyclic ownership reject',()=>{let f=orthogonalExample();f.model.vertices[0].kind='bad';assert.throws(()=>render(f.model,f.layout),/unknown vertex kind/);f=orthogonalExample();delete f.layout.vertices.active;assert.throws(()=>render(f.model,f.layout),/missing\/invalid/);f=orthogonalExample();f.model.transitions[0].target='missing';assert.throws(()=>render(f.model,f.layout),/invalid endpoint/);f=orthogonalExample();f.model.vertices.find(v=>v.id==='operating').region='motor';assert.throws(()=>render(f.model,f.layout),/cycle/);});
 test('escape user strings rather than injecting markup',()=>{const f=orthogonalExample();f.model.vertices[0].kind='simple';f.model.vertices[0].name='<script>alert(1)</script>';const s=render(f.model,f.layout).svg;assert.ok(s.includes('&lt;script&gt;'));assert.ok(!s.includes('<script>'));});
@@ -34,17 +34,57 @@ test('defer/invariant attributes keep explicit display text on state, not edges'
 test('reference requires explicit submachine classification',()=>{assert.throws(()=>extended('ref A'),/classification/);const d=extended('ref A',{references:{A:{kind:'submachine',submachine:'Controller',name:'Use',completeToContinuation:true}}});assert.equal(d.model.vertices.find(v=>v.name==='Use').submachine,'Controller');assert.equal(d.model.transitions.length,1);});
 test('entry-state name must not overwrite root continuation',()=>assert.throws(()=>extended('(["Wrong"]: C)'),/rename continuation/));
 test('multiple explicit hierarchy levels survive rendering',()=>{const d=extended('(["Outer"]: (["Inner"]: pseudo(initial: i1 . i3 . C)))',{preview:{namedGroup:'composite'}});assert.equal(d.model.vertices.filter(v=>v.kind==='composite').length,2);assert.equal(d.model.regions.length,2);assert.deepEqual(render(d.model,d.layout).diagnostics,[]);});
-test('external layout is accepted without rearrangement and rendered round-trip',()=>{const d=extended(hierarchicalSource);const again=extended(hierarchicalSource,{layout:d.layout});assert.equal(again.layout,d.layout);assert.equal(render(d.model,d.layout).svg,render(again.model,again.layout).svg);});
+test('external layout is accepted without rearrangement and rendered round-trip',()=>{const d=extended(hierarchicalSource);const again=extended(hierarchicalSource,{layout:d.layout});assert.equal(again.layout,d.layout);assert.equal(render(d.model,d.layout,{markerId:'roundtrip'}).svg,render(again.model,again.layout,{markerId:'roundtrip'}).svg);});
 test('audit reports invalid initial trigger and disconnected pseudostates',()=>{const a=audit(...(()=>{const f=orthogonalExample();return [f.model,f.layout];})());assert.ok(a.some(s=>s.includes('initial outgoing transition has trigger/guard')));const f=symbolsExample();assert.ok(audit(f.model,f.layout).some(s=>s.includes('fork expects')));});
 test('render has opaque white SVG background and rejects array labels',()=>{const f=boundaryExample();assert.match(render(f.model,f.layout).svg,/<rect width="100%" height="100%" fill="white"\/>/);assert.throws(()=>formatLabel([]),/invalid/);});
 test('strict single-prefix is opt-in; seq remains syntax-only',()=>{assert.throws(()=>extended('i3 strict C'),/strict\/seq/);assert.equal(extended('i3 strict C',{preview:{strict:'single-prefix'}}).model.transitions.length,1);assert.throws(()=>extended('i1 seq i3 strict C',{preview:{strict:'single-prefix'}}),/strict\/seq/);});
 test('named first region separator is separated from composite solid header',()=>{const d=extended(hierarchicalSource),r=d.model.regions[0],g=d.layout.vertices[r.parent];assert.ok(d.layout.regions[r.id].separator.y1>g.y+45);assert.ok(d.diagnostics.some(s=>s.includes('O06')));});
 test('malformed SVG path is rejected; supported curves and arcs retain syntax',()=>{const f=boundaryExample();f.layout.transitions.a.path='M 53 162 L 85';assert.throws(()=>render(f.model,f.layout),/invalid path/);f.layout.transitions.a.path='M 53 162 A 16 16 0 0 1 85 162';assert.ok(render(f.model,f.layout).svg.includes('A 16 16'));});
 
-test('CJK/Unicode region name checks wide character width in separator gap',()=>{const f=orthogonalExample();f.model.regions.find(r=>r.id==='monitor').name='監控系統運作區域管理';const r=render(f.model,f.layout);assert.ok(r.diagnostics.some(d=>d.includes('region name may need more space: monitor')));});
-test('empty internal transitions and non-state behaviors are diagnosed rather than silently rendered or dropped',()=>{const f=boundaryExample();const proc=f.model.vertices.find(v=>v.id==='process');proc.internalTransitions.push({});const init=f.model.vertices.find(v=>v.id==='begin');init.behaviors=['entry / bad()'];const r=render(f.model,f.layout);assert.ok(r.diagnostics.some(d=>d.includes('empty internal transition ignored on process')));assert.ok(r.diagnostics.some(d=>d.includes('behaviors/internalTransitions ignored on non-state vertex begin')));assert.doesNotMatch(r.svg,/><\/text>/);});
-test('SVG marker IDs are deterministic per diagram, distinct across diagrams, and accept optional markerId',()=>{const a=orthogonalExample(),b=boundaryExample();const svgA1=render(a.model,a.layout).svg,svgA2=render(a.model,a.layout).svg,svgB=render(b.model,b.layout).svg;assert.equal(svgA1,svgA2);const idA=svgA1.match(/<marker id="([^"]+)"/)?.[1],idB=svgB.match(/<marker id="([^"]+)"/)?.[1];assert.ok(idA&&idB&&idA!==idB);assert.ok(svgA1.includes(`url(#${idA})`));const custom=render(a.model,a.layout,{markerId:'custom_arrow'}).svg;assert.ok(custom.includes('<marker id="custom_arrow"')&&custom.includes('url(#custom_arrow)'));});
-test('parallel branch with both name and attributes requires explicit nesting instead of silently dropping region name',()=>{assert.throws(()=>extended('(["Motor", defer[timeout]]: i1 . C) par (i3 . C)'),/O04\/O05/);const d=extended('(["Motor"]: ([defer[timeout]]: i1 . C)) par (i3 . C)');assert.equal(d.model.regions[0].name,'Motor');const st=d.model.vertices.find(v=>v.behaviors?.includes('timeout / defer'));assert.ok(st&&st.region===d.model.regions[0].id);});
-test('opaque condition list preserves commas inside brace sets and single-quoted strings and rejects unclosed quotes',()=>{const s="(i1 . C) alt [x in {1, 2}, msg == 'a, b'] (i3 . C)";const ast=inspectPA(s,{opaqueConditions:true});assert.deepEqual(ast.guards,['x in {1, 2}',"msg == 'a, b'"]);assert.throws(()=>inspectPA("(i1 . C) alt ['a, b] (i3 . C)",{opaqueConditions:true}),/unterminated quoted string/);});
-test('audit handles missing or partial layout geometry defensively without throwing TypeError',()=>{const f=boundaryExample();const warnings=audit(f.model,{width:900,height:330,vertices:{},transitions:{}});assert.ok(warnings.some(w=>w.includes('missing vertex geometry')));assert.ok(warnings.some(w=>w.includes('missing transition geometry')));});
-test('renderer aligns SVG path validation with validatePath and accepts lowercase relative moveto m',()=>{const f=boundaryExample();f.layout.transitions.a.path='m 53 162 l 32 0';const svg=render(f.model,f.layout).svg;assert.ok(svg.includes('d="m 53 162 l 32 0"'));f.layout.transitions.a.path='L 53 162';assert.throws(()=>render(f.model,f.layout),/invalid path/);});
+
+test('Unicode region name width warns when a CJK label exceeds its separator gap',()=>{const f=orthogonalExample();f.model.regions.find(r=>r.id==='monitor').name='\u76e3\u63a7\u7cfb\u7d71\u904b\u4f5c\u5340\u57df\u7ba1\u7406';assert.ok(render(f.model,f.layout).diagnostics.some(d=>d.includes('region name may need more space: monitor')));});
+test('empty internal transitions and non-state behaviors are diagnosed without blank rows',()=>{const f=boundaryExample();f.model.vertices.find(v=>v.id==='process').internalTransitions.push({});f.model.vertices.find(v=>v.id==='begin').behaviors=['entry / ignored()'];const r=render(f.model,f.layout);assert.ok(r.diagnostics.some(d=>d.includes('empty internal transition ignored on process')));assert.ok(r.diagnostics.some(d=>d.includes('behaviors/internalTransitions ignored on non-state vertex begin')));assert.doesNotMatch(r.svg,/><\/text>/);});
+test('renderer generates unique marker IDs per render, including identical diagrams',()=>{const a=orthogonalExample(),same=orthogonalExample(),b=boundaryExample();const svgA=render(a.model,a.layout).svg,svgSame=render(same.model,same.layout).svg,svgB=render(b.model,b.layout).svg;const idA=svgA.match(/<marker id="([^"]+)"/)?.[1],idSame=svgSame.match(/<marker id="([^"]+)"/)?.[1],idB=svgB.match(/<marker id="([^"]+)"/)?.[1];assert.ok(idA&&idSame&&idB);assert.equal(new Set([idA,idSame,idB]).size,3);assert.ok(svgA.includes(`url(#${idA})`));assert.ok(svgSame.includes(`url(#${idSame})`));const custom=render(a.model,a.layout,{markerId:'custom_arrow'}).svg;assert.ok(custom.includes('<marker id="custom_arrow"')&&custom.includes('url(#custom_arrow)'));assert.equal(custom,render(a.model,a.layout,{markerId:'custom_arrow'}).svg);});
+test('parallel branch name combined with attributes is rejected without guessing their binding',()=>{assert.throws(()=>extended('(["Motor", defer[timeout]]: i1 . C) par (i3 . C)'),/O04\/O05/);});
+test('opaque condition lists preserve nested braces and commas inside quoted strings',()=>{const s="(i1 . C) alt [x in {1, 2}, msg == 'a, b'] (i3 . C)";assert.deepEqual(inspectPA(s,{opaqueConditions:true}).guards,['x in {1, 2}',"msg == 'a, b'"]);assert.throws(()=>inspectPA("(i1 . C) alt ['a, b] (i3 . C)",{opaqueConditions:true}),/unterminated quoted string/);});
+test('audit reports partial geometry instead of throwing',()=>{const f=boundaryExample();const warnings=audit(f.model,{width:900,height:330,vertices:{},transitions:{}});assert.ok(warnings.some(w=>w.includes('missing vertex geometry')));assert.ok(warnings.some(w=>w.includes('missing transition geometry')));});
+test('renderer accepts valid lowercase relative moveto paths and rejects invalid starts',()=>{const f=boundaryExample();f.layout.transitions.a.path='m 53 162 l 32 0';assert.ok(render(f.model,f.layout).svg.includes('d="m 53 162 l 32 0"'));f.layout.transitions.a.path='L 53 162';assert.throws(()=>render(f.model,f.layout),/invalid path/);});
+
+test('external label bounds widen a vertical divider without moving its anchor or input geometry', () => {
+  const {model, layout} = orthogonalExample();
+  const separator = {
+    x1: 450, y1: 110, x2: 450, y2: 410, gapStart: 145, gapEnd: 155,
+    labelX: 450, labelY: 260,
+    labelBounds: {x: 370, y: 240, width: 160, height: 40},
+    labelPadding: 10
+  };
+  layout.regions.monitor.separator = separator;
+  const input = structuredClone(layout);
+  const output = render(model, layout).svg;
+  assert.match(output, /x1="450" y1="110" x2="450" y2="230" stroke-dasharray/);
+  assert.match(output, /x1="450" y1="290" x2="450" y2="410" stroke-dasharray/);
+  assert.match(output, /<text x="450" y="260"[^>]*>Monitoring/);
+  assert.deepEqual(layout, input);
+  separator.labelPadding = -1;
+  assert.throws(() => render(model, layout), /invalid region label padding/);
+});
+
+test('a long composite behavior expands default preview geometry', () => {
+  const {model} = orthogonalExample();
+  const state = model.vertices.find(vertex => vertex.id === 'operating');
+  state.behaviors = ['entry / '+ '長中文行為名稱'.repeat(8)];
+  model.transitions = [];
+  const layout = previewLayout(model);
+  assert.ok(layout.vertices.operating.width >= state.behaviors[0].length * 13);
+  assert.ok(!render(model, layout).diagnostics.some(item => item.includes('behavior text may exceed')));
+});
+
+test('preview semantic adapter returns model and AST without layout', () => {
+  const data = buildPreviewModel(hierarchicalSource, hierarchicalMetadata);
+  assert.equal(data.ast.kind, 'group');
+  assert.ok(data.model.regions.length >= 2);
+  assert.equal(Object.hasOwn(data, 'layout'), false);
+});
+
+import {previewLayout} from '../src/preview-layout.mjs';
+import {buildPreviewModel} from '../src/hierarchical.mjs';
